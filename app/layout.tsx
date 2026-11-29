@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Inter, JetBrains_Mono } from "next/font/google";
+import { Geist, JetBrains_Mono } from "next/font/google";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import "./globals.css";
@@ -11,24 +11,15 @@ const geistSans = Geist({
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-});
-
 const jetbrainsMono = JetBrains_Mono({
   variable: "--font-mono",
   subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
-  title: "Rizky Sendiko — Mobile Engineer Associate",
-  description: "Portfolio & Case Studies of Rizky Sendiko, Senior Mobile Software Engineer specializing in iOS, Android, SwiftUI, Jetpack Compose, and Clean Architecture.",
+  title: "Rizky Sendiko — Mobile Software Engineer",
+  description:
+    "Mobile software engineering portfolio and case studies by Rizky Sendiko (iOS, Android, SwiftUI, Jetpack Compose, Flutter).",
 };
 
 export default function RootLayout({
@@ -39,9 +30,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-[#08090a] text-[#f8fafc] selection:bg-sky-500/30 selection:text-sky-200 antialiased">
+      <body className="min-h-full flex flex-col bg-[#0a0b0d] text-[#f4f5f7] font-sans selection:bg-sky-500/20 selection:text-sky-200 antialiased">
         <Navbar />
         <main className="flex-1">{children}</main>
         <Footer />

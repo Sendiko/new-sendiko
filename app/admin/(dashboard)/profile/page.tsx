@@ -55,7 +55,7 @@ export default function AdminProfilePage() {
 
       if (!res.ok) throw new Error('Failed to update profile');
 
-      setMessage('Profile updated successfully!');
+      setMessage('Profile updated.');
     } catch (err: unknown) {
       console.error(err);
       setMessage(err instanceof Error ? err.message : 'Error updating profile');
@@ -65,200 +65,190 @@ export default function AdminProfilePage() {
   };
 
   if (loading) {
-    return <div className="p-8 text-center font-mono text-sm text-gray-500">Loading profile data...</div>;
+    return <div className="p-8 text-sm font-mono text-slate-400">Loading profile...</div>;
   }
 
+  const inputClass =
+    'w-full px-3 py-2 rounded-md bg-[#0a0b0d] border border-white/15 text-white placeholder-slate-500 text-sm focus:border-sky-400 focus:outline-none transition-colors';
+
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
-      
-      <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-bold font-sans text-[#091426]">
-          Developer Profile & Information
-        </h2>
+    <div className="max-w-4xl space-y-6">
+      <div className="flex flex-wrap justify-between items-center gap-4">
+        <div className="space-y-1">
+          <h2 className="text-2xl font-bold text-white">Profile</h2>
+          <p className="text-sm text-slate-400">
+            Update your name, headline, bio, avatar, and links.
+          </p>
+        </div>
         {message && (
-          <span className="px-3 py-1 bg-emerald-100 text-emerald-800 font-mono text-xs rounded font-semibold">
+          <span className="px-3 py-2 bg-emerald-950/60 border border-emerald-500/30 text-emerald-300 font-mono text-xs rounded-md">
             {message}
           </span>
         )}
       </div>
 
-      <form onSubmit={handleSubmit} className="bg-white p-6 sm:p-8 rounded-xl border border-[#e0e3e5] shadow-xs space-y-6">
-        
+      <form
+        onSubmit={handleSubmit}
+        className="bg-[#111318] p-6 sm:p-8 rounded-lg border border-white/10 space-y-6"
+      >
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="space-y-1.5">
-            <label className="block text-xs font-mono font-medium text-gray-700 uppercase">
-              Full Name *
-            </label>
+          <div className="space-y-2">
+            <label className="block text-sm font-medium text-slate-300">Full name</label>
             <input
               type="text"
               required
               value={formData.name}
               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-              className="w-full px-4 py-2 rounded-lg border border-gray-300 text-sm focus:ring-2 focus:ring-[#006591] outline-hidden"
+              className={inputClass}
             />
           </div>
 
-          <div className="space-y-1.5">
-            <label className="block text-xs font-mono font-medium text-gray-700 uppercase">
-              Primary Email *
-            </label>
+          <div className="space-y-2">
+            <label className="block text-sm font-medium text-slate-300">Email</label>
             <input
               type="email"
               required
               value={formData.email}
               onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-              className="w-full px-4 py-2 rounded-lg border border-gray-300 text-sm focus:ring-2 focus:ring-[#006591] outline-hidden"
+              className={inputClass}
             />
           </div>
         </div>
 
-        <div className="space-y-1.5">
-          <label className="block text-xs font-mono font-medium text-gray-700 uppercase">
-            Headline / Role Title *
-          </label>
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-slate-300">Headline</label>
           <input
             type="text"
             required
             value={formData.headline}
             onChange={(e) => setFormData({ ...formData, headline: e.target.value })}
-            className="w-full px-4 py-2 rounded-lg border border-gray-300 text-sm focus:ring-2 focus:ring-[#006591] outline-hidden"
+            className={inputClass}
           />
         </div>
 
-        <div className="space-y-1.5">
-          <label className="block text-xs font-mono font-medium text-gray-700 uppercase">
-            Short Bio *
-          </label>
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-slate-300">Short bio</label>
           <textarea
             rows={4}
             required
             value={formData.bio}
             onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
-            className="w-full px-4 py-2 rounded-lg border border-gray-300 text-sm focus:ring-2 focus:ring-[#006591] outline-hidden resize-y"
+            className={`${inputClass} resize-y`}
           />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="space-y-1.5 sm:col-span-2">
+          <div className="sm:col-span-2">
             <FileUpload
-              label="Avatar Image (MinIO Object Storage)"
+              label="Avatar image"
               value={formData.avatarUrl || ''}
               onChange={(url) => setFormData({ ...formData, avatarUrl: url })}
               folder="avatars"
-              placeholder="Upload avatar to MinIO or paste URL..."
+              placeholder="Upload avatar or paste URL..."
             />
           </div>
 
-          <div className="space-y-1.5">
-            <label className="block text-xs font-mono font-medium text-gray-700 uppercase">
-              Location
-            </label>
+          <div className="space-y-2">
+            <label className="block text-sm font-medium text-slate-300">Location</label>
             <input
               type="text"
               value={formData.location || ''}
               onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-              className="w-full px-4 py-2 rounded-lg border border-gray-300 text-sm focus:ring-2 focus:ring-[#006591] outline-hidden"
+              className={inputClass}
             />
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="space-y-1.5">
-            <label className="block text-xs font-mono font-medium text-gray-700 uppercase">
-              Years of Exp
-            </label>
+          <div className="space-y-2">
+            <label className="block text-sm font-medium text-slate-300">Years of experience</label>
             <input
               type="number"
               value={formData.yearsExperience}
-              onChange={(e) => setFormData({ ...formData, yearsExperience: parseInt(e.target.value) || 0 })}
-              className="w-full px-4 py-2 rounded-lg border border-gray-300 text-sm focus:ring-2 focus:ring-[#006591] outline-hidden"
+              onChange={(e) =>
+                setFormData({ ...formData, yearsExperience: parseInt(e.target.value) || 0 })
+              }
+              className={inputClass}
             />
           </div>
 
-          <div className="space-y-1.5">
-            <label className="block text-xs font-mono font-medium text-gray-700 uppercase">
-              Apps Shipped
-            </label>
+          <div className="space-y-2">
+            <label className="block text-sm font-medium text-slate-300">Apps shipped</label>
             <input
               type="number"
               value={formData.appsPublished}
-              onChange={(e) => setFormData({ ...formData, appsPublished: parseInt(e.target.value) || 0 })}
-              className="w-full px-4 py-2 rounded-lg border border-gray-300 text-sm focus:ring-2 focus:ring-[#006591] outline-hidden"
+              onChange={(e) =>
+                setFormData({ ...formData, appsPublished: parseInt(e.target.value) || 0 })
+              }
+              className={inputClass}
             />
           </div>
 
-          <div className="space-y-1.5">
-            <label className="block text-xs font-mono font-medium text-gray-700 uppercase">
-              Total Downloads
-            </label>
+          <div className="space-y-2">
+            <label className="block text-sm font-medium text-slate-300">Total downloads</label>
             <input
               type="number"
               value={formData.totalDownloads}
-              onChange={(e) => setFormData({ ...formData, totalDownloads: parseInt(e.target.value) || 0 })}
-              className="w-full px-4 py-2 rounded-lg border border-gray-300 text-sm focus:ring-2 focus:ring-[#006591] outline-hidden"
+              onChange={(e) =>
+                setFormData({ ...formData, totalDownloads: parseInt(e.target.value) || 0 })
+              }
+              className={inputClass}
             />
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="space-y-1.5">
-            <label className="block text-xs font-mono font-medium text-gray-700 uppercase">
-              GitHub URL
-            </label>
+          <div className="space-y-2">
+            <label className="block text-sm font-medium text-slate-300">GitHub URL</label>
             <input
               type="text"
               value={formData.githubUrl || ''}
               onChange={(e) => setFormData({ ...formData, githubUrl: e.target.value })}
-              className="w-full px-4 py-2 rounded-lg border border-gray-300 text-sm focus:ring-2 focus:ring-[#006591] outline-hidden"
+              className={inputClass}
             />
           </div>
 
-          <div className="space-y-1.5">
-            <label className="block text-xs font-mono font-medium text-gray-700 uppercase">
-              LinkedIn URL
-            </label>
+          <div className="space-y-2">
+            <label className="block text-sm font-medium text-slate-300">LinkedIn URL</label>
             <input
               type="text"
               value={formData.linkedinUrl || ''}
               onChange={(e) => setFormData({ ...formData, linkedinUrl: e.target.value })}
-              className="w-full px-4 py-2 rounded-lg border border-gray-300 text-sm focus:ring-2 focus:ring-[#006591] outline-hidden"
+              className={inputClass}
             />
           </div>
 
-          <div className="space-y-1.5">
-            <label className="block text-xs font-mono font-medium text-gray-700 uppercase">
-              Twitter / X URL
-            </label>
+          <div className="space-y-2">
+            <label className="block text-sm font-medium text-slate-300">X / Twitter URL</label>
             <input
               type="text"
               value={formData.twitterUrl || ''}
               onChange={(e) => setFormData({ ...formData, twitterUrl: e.target.value })}
-              className="w-full px-4 py-2 rounded-lg border border-gray-300 text-sm focus:ring-2 focus:ring-[#006591] outline-hidden"
+              className={inputClass}
             />
           </div>
         </div>
 
-        <div className="flex items-center gap-2 pt-2">
+        <div className="flex items-center gap-3 pt-2">
           <input
             id="hireStatus"
             type="checkbox"
             checked={formData.availableForHire}
             onChange={(e) => setFormData({ ...formData, availableForHire: e.target.checked })}
-            className="w-4 h-4 text-[#006591] rounded border-gray-300"
+            className="w-4 h-4 accent-sky-400 rounded"
           />
-          <label htmlFor="hireStatus" className="text-sm font-semibold text-[#091426]">
-            Available for Hire / Consulting Roles
+          <label htmlFor="hireStatus" className="text-sm text-slate-200">
+            Available for hire or consulting
           </label>
         </div>
 
         <button
           type="submit"
           disabled={saving}
-          className="px-6 py-2.5 bg-[#091426] hover:bg-[#006591] text-white font-semibold text-sm rounded-lg transition-colors shadow-xs"
+          className="px-6 py-3 bg-white hover:bg-slate-200 text-[#0a0b0d] font-medium text-sm rounded-md transition-colors disabled:opacity-50 cursor-pointer"
         >
-          {saving ? 'Saving Changes...' : 'Save Profile Changes'}
+          {saving ? 'Saving...' : 'Save changes'}
         </button>
-
       </form>
     </div>
   );

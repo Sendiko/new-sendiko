@@ -46,9 +46,9 @@ export default function FileUpload({
       }
 
       onChange(json.data.url);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('File upload error:', err);
-      setError(err.message || 'Upload failed. Ensure MinIO is running.');
+      setError(err instanceof Error ? err.message : 'Upload failed. Ensure MinIO is running.');
     } finally {
       setUploading(false);
     }
@@ -88,11 +88,11 @@ export default function FileUpload({
     }
   };
 
-  const isImage = value && (
-    value.match(/\.(jpeg|jpg|gif|png|svg|webp)($|\?)/i) ||
-    value.startsWith('/api/storage/file') ||
-    value.includes('http')
-  );
+  const isImage =
+    value &&
+    (value.match(/\.(jpeg|jpg|gif|png|svg|webp)($|\?)/i) ||
+      value.startsWith('/api/storage/file') ||
+      value.includes('http'));
 
   return (
     <div className="space-y-2">
@@ -102,14 +102,13 @@ export default function FileUpload({
         </label>
       )}
 
-      {/* Manual URL Input + Quick Upload Button */}
       <div className="flex gap-2">
         <input
           type="text"
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
-          className="flex-1 bg-slate-800/80 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
+          className="flex-1 bg-[#0a0b0d] border border-white/15 rounded-md px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400 transition-colors"
         />
 
         {value && (
@@ -117,9 +116,9 @@ export default function FileUpload({
             type="button"
             onClick={handleCopy}
             title="Copy URL"
-            className="px-3 py-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 rounded-lg text-xs font-medium transition-colors"
+            className="px-3 py-2 bg-[#181b22] hover:bg-white/10 border border-white/15 text-slate-200 rounded-md text-xs font-medium transition-colors cursor-pointer"
           >
-            {copied ? 'Copied!' : 'Copy'}
+            {copied ? 'Copied' : 'Copy'}
           </button>
         )}
 
@@ -127,24 +126,9 @@ export default function FileUpload({
           type="button"
           onClick={() => fileInputRef.current?.click()}
           disabled={uploading}
-          className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5 disabled:opacity-50"
+          className="px-4 py-2 bg-white hover:bg-slate-200 text-[#0a0b0d] rounded-md text-sm font-medium transition-colors flex items-center gap-2 disabled:opacity-50 cursor-pointer"
         >
-          {uploading ? (
-            <>
-              <svg className="animate-spin h-4 w-4 text-white" viewBox="0 0 24 24" fill="none">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-              </svg>
-              Uploading...
-            </>
-          ) : (
-            <>
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-              </svg>
-              MinIO Upload
-            </>
-          )}
+          {uploading ? 'Uploading...' : 'Upload file'}
         </button>
       </div>
 
@@ -156,7 +140,6 @@ export default function FileUpload({
         className="hidden"
       />
 
-      {/* Drag and Drop Zone */}
       {!value && !uploading && (
         <div
           onDragEnter={handleDrag}
@@ -164,29 +147,24 @@ export default function FileUpload({
           onDragLeave={handleDrag}
           onDrop={handleDrop}
           onClick={() => fileInputRef.current?.click()}
-          className={`border-2 border-dashed rounded-xl p-4 text-center cursor-pointer transition-all ${
+          className={`border border-dashed rounded-lg p-6 text-left cursor-pointer transition-colors ${
             dragActive
-              ? 'border-indigo-500 bg-indigo-500/10'
-              : 'border-slate-700/80 hover:border-slate-600 bg-slate-900/40'
+              ? 'border-sky-400 bg-sky-400/5'
+              : 'border-white/15 hover:border-white/30 bg-[#0a0b0d]'
           }`}
         >
-          <div className="flex flex-col items-center justify-center gap-1">
-            <svg className="w-6 h-6 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 0115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-            </svg>
-            <p className="text-xs text-slate-300 font-medium">
-              Drag & drop media file here, or <span className="text-indigo-400">browse</span>
-            </p>
-            <p className="text-[11px] text-slate-500">
-              Uploads directly to MinIO Object Storage (`localhost:9002`)
-            </p>
-          </div>
+          <p className="text-sm text-slate-300 font-medium">
+            Drop an image here, or click to browse
+          </p>
+          <p className="text-xs text-slate-500 mt-1 font-mono">
+            Uploads to MinIO storage ({folder}/)
+          </p>
         </div>
       )}
 
-      {/* Preview Box */}
       {value && isImage && (
-        <div className="relative group rounded-lg overflow-hidden border border-slate-700 bg-slate-950 max-w-xs mt-2">
+        <div className="relative group rounded-lg overflow-hidden border border-white/15 bg-[#0a0b0d] max-w-xs mt-2">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={value}
             alt="Uploaded preview"
@@ -195,33 +173,28 @@ export default function FileUpload({
               (e.target as HTMLElement).style.display = 'none';
             }}
           />
-          <div className="absolute inset-0 bg-slate-900/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
-            <button
-              type="button"
-              onClick={() => onChange('')}
-              className="px-2.5 py-1 bg-red-600 hover:bg-red-500 text-white rounded text-xs font-medium shadow-md transition-colors"
-            >
-              Remove
-            </button>
+          <div className="p-2 flex items-center justify-end gap-2 bg-[#111318] border-t border-white/10">
             <a
               href={value}
               target="_blank"
               rel="noreferrer"
-              className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded text-xs font-medium shadow-md transition-colors"
+              className="px-3 py-1 bg-white/10 hover:bg-white/15 text-slate-200 rounded text-xs font-medium transition-colors"
             >
-              View Full
+              Open
             </a>
+            <button
+              type="button"
+              onClick={() => onChange('')}
+              className="px-3 py-1 bg-rose-950/60 hover:bg-rose-900/80 text-rose-300 rounded text-xs font-medium transition-colors cursor-pointer"
+            >
+              Remove
+            </button>
           </div>
         </div>
       )}
 
       {error && (
-        <p className="text-xs text-red-400 font-medium flex items-center gap-1">
-          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          {error}
-        </p>
+        <p className="text-xs text-rose-400 font-medium">{error}</p>
       )}
     </div>
   );

@@ -48,7 +48,7 @@ export default function AdminMessagesPage() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm('Are you sure you want to delete this message?')) return;
+    if (!confirm('Delete this message?')) return;
     try {
       await fetch(`/api/contact/${id}`, { method: 'DELETE' });
       fetchMessages();
@@ -58,66 +58,68 @@ export default function AdminMessagesPage() {
   };
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto">
-      
-      <div>
-        <h2 className="text-2xl font-bold font-sans text-[#091426]">
-          Contact Form Submissions & Inbox
-        </h2>
-        <p className="text-xs text-gray-500 font-mono">View messages sent from your portfolio website contact form</p>
+    <div className="space-y-6 max-w-5xl">
+      <div className="space-y-1">
+        <h2 className="text-2xl font-bold text-white">Messages</h2>
+        <p className="text-sm text-slate-400">
+          Submissions sent from your portfolio contact form.
+        </p>
       </div>
 
       {loading ? (
-        <div className="p-8 text-center font-mono text-xs text-gray-500">Loading messages...</div>
+        <div className="p-8 text-sm font-mono text-slate-400">Loading messages...</div>
       ) : messages.length === 0 ? (
-        <div className="bg-white p-8 rounded-xl border border-[#e0e3e5] text-center font-mono text-xs text-gray-500">
-          No contact messages received yet.
+        <div className="bg-[#111318] p-8 rounded-lg border border-white/10 text-sm text-slate-400">
+          No messages received yet.
         </div>
       ) : (
         <div className="space-y-4">
           {messages.map((msg) => (
             <div
               key={msg.id}
-              className={`p-6 rounded-xl border transition-all space-y-3 ${
+              className={`p-6 rounded-lg border space-y-4 ${
                 msg.status === 'UNREAD'
-                  ? 'bg-white border-[#006591] shadow-xs'
-                  : 'bg-[#f7f9fb] border-[#e0e3e5]'
+                  ? 'bg-[#111318] border-sky-400/40'
+                  : 'bg-[#111318]/60 border-white/10'
               }`}
             >
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-gray-100 pb-3">
-                <div className="flex items-center gap-3">
-                  <span className="font-bold text-gray-900 font-sans text-base">{msg.senderName}</span>
-                  <a href={`mailto:${msg.senderEmail}`} className="text-xs font-mono text-[#006591] hover:underline">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/10 pb-3">
+                <div className="flex flex-wrap items-baseline gap-3">
+                  <span className="font-semibold text-white text-base">{msg.senderName}</span>
+                  <a
+                    href={`mailto:${msg.senderEmail}`}
+                    className="text-xs font-mono text-sky-400 hover:underline"
+                  >
                     {msg.senderEmail}
                   </a>
                 </div>
 
                 <div className="flex items-center gap-2 font-mono text-xs">
-                  <span className="text-[11px] text-gray-400">
+                  <span className="text-slate-500">
                     {new Date(msg.createdAt).toLocaleString()}
                   </span>
                   <button
                     onClick={() => toggleStatus(msg.id, msg.status)}
-                    className={`px-2.5 py-0.5 rounded text-[11px] font-bold ${
+                    className={`px-2 py-1 rounded border cursor-pointer ${
                       msg.status === 'UNREAD'
-                        ? 'bg-emerald-100 text-emerald-800'
-                        : 'bg-gray-200 text-gray-700'
+                        ? 'bg-emerald-950/60 text-emerald-300 border-emerald-500/30'
+                        : 'bg-[#0a0b0d] text-slate-400 border-white/10'
                     }`}
                   >
-                    {msg.status}
+                    {msg.status === 'UNREAD' ? 'Unread' : 'Read'}
                   </button>
                   <button
                     onClick={() => handleDelete(msg.id)}
-                    className="px-2 py-0.5 bg-rose-50 text-rose-700 rounded hover:bg-rose-100"
+                    className="px-2 py-1 bg-rose-950/50 text-rose-300 rounded hover:bg-rose-900/70 cursor-pointer"
                   >
                     Delete
                   </button>
                 </div>
               </div>
 
-              <div>
-                <h4 className="font-bold text-gray-800 font-sans text-sm">{msg.subject}</h4>
-                <p className="text-sm text-gray-700 font-sans pt-1 leading-relaxed whitespace-pre-line">
+              <div className="space-y-1">
+                <h3 className="font-medium text-white text-sm">{msg.subject}</h3>
+                <p className="text-sm text-slate-300 leading-relaxed whitespace-pre-line">
                   {msg.message}
                 </p>
               </div>
@@ -125,7 +127,6 @@ export default function AdminMessagesPage() {
           ))}
         </div>
       )}
-
     </div>
   );
 }

@@ -45,6 +45,7 @@ export default function AdminSkillsPage() {
 
   useEffect(() => {
     fetchSkills();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleAddSkill = async (e: React.FormEvent) => {
@@ -66,7 +67,7 @@ export default function AdminSkillsPage() {
   };
 
   const handleDeleteSkill = async (id: string) => {
-    if (!confirm('Are you sure you want to delete this skill?')) return;
+    if (!confirm('Delete this skill?')) return;
     try {
       await fetch(`/api/skills/${id}`, { method: 'DELETE' });
       fetchSkills();
@@ -75,29 +76,32 @@ export default function AdminSkillsPage() {
     }
   };
 
+  const inputClass =
+    'w-full px-3 py-2 rounded-md bg-[#0a0b0d] border border-white/15 text-white placeholder-slate-500 text-sm focus:border-sky-400 focus:outline-none transition-colors';
+
   return (
-    <div className="space-y-8 max-w-5xl mx-auto">
-      
-      <div>
-        <h2 className="text-2xl font-bold font-sans text-[#091426]">
-          Skills & Tech Stack Manager
-        </h2>
-        <p className="text-xs text-gray-500 font-mono">Manage categories, skills, and experience metrics</p>
+    <div className="space-y-8 max-w-5xl">
+      <div className="space-y-1">
+        <h2 className="text-2xl font-bold text-white">Skills</h2>
+        <p className="text-sm text-slate-400">
+          Add or remove skills grouped by category.
+        </p>
       </div>
 
       {/* Add Skill Form */}
-      <form onSubmit={handleAddSkill} className="bg-white p-6 rounded-xl border border-[#e0e3e5] shadow-xs space-y-4">
-        <h3 className="font-bold text-sm font-sans text-[#091426] uppercase font-mono">
-          + Add New Technology Skill
-        </h3>
+      <form
+        onSubmit={handleAddSkill}
+        className="bg-[#111318] p-6 rounded-lg border border-white/10 space-y-4"
+      >
+        <h3 className="font-semibold text-base text-white">Add skill</h3>
 
         <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-          <div className="space-y-1">
-            <label className="block text-xs font-mono text-gray-700">Category *</label>
+          <div className="space-y-2">
+            <label className="block text-sm font-medium text-slate-300">Category</label>
             <select
               value={newSkill.categoryId}
               onChange={(e) => setNewSkill({ ...newSkill, categoryId: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded text-xs bg-white"
+              className={inputClass}
             >
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -107,48 +111,53 @@ export default function AdminSkillsPage() {
             </select>
           </div>
 
-          <div className="space-y-1">
-            <label className="block text-xs font-mono text-gray-700">Skill Name *</label>
+          <div className="space-y-2">
+            <label className="block text-sm font-medium text-slate-300">Skill name</label>
             <input
               type="text"
               required
               value={newSkill.name}
               onChange={(e) => setNewSkill({ ...newSkill, name: e.target.value })}
               placeholder="e.g. Swift, Jetpack Compose"
-              className="w-full px-3 py-2 border border-gray-300 rounded text-xs outline-hidden"
+              className={inputClass}
             />
           </div>
 
-          <div className="space-y-1">
-            <label className="block text-xs font-mono text-gray-700">Years of Exp</label>
+          <div className="space-y-2">
+            <label className="block text-sm font-medium text-slate-300">Years</label>
             <input
               type="number"
               step="0.5"
               value={newSkill.yearsOfExp || 0}
-              onChange={(e) => setNewSkill({ ...newSkill, yearsOfExp: parseFloat(e.target.value) || 0 })}
-              className="w-full px-3 py-2 border border-gray-300 rounded text-xs outline-hidden"
+              onChange={(e) =>
+                setNewSkill({ ...newSkill, yearsOfExp: parseFloat(e.target.value) || 0 })
+              }
+              className={inputClass}
             />
           </div>
 
           <div className="flex items-end">
             <button
               type="submit"
-              className="w-full py-2 bg-[#091426] text-white font-mono font-bold text-xs rounded hover:bg-[#006591]"
+              className="w-full py-2 bg-white hover:bg-slate-200 text-[#0a0b0d] font-medium text-sm rounded-md transition-colors cursor-pointer"
             >
-              Add Skill
+              Add skill
             </button>
           </div>
         </div>
       </form>
 
-      {/* Categories & Skills Display */}
+      {/* Categories & Skills */}
       {loading ? (
-        <div className="p-8 text-center font-mono text-xs text-gray-500">Loading skills...</div>
+        <div className="p-8 text-sm font-mono text-slate-400">Loading skills...</div>
       ) : (
         <div className="space-y-6">
           {categories.map((cat) => (
-            <div key={cat.id} className="bg-white p-6 rounded-xl border border-[#e0e3e5] shadow-xs space-y-4">
-              <h3 className="font-bold text-base font-sans text-[#091426] border-b border-gray-100 pb-2">
+            <div
+              key={cat.id}
+              className="bg-[#111318] p-6 rounded-lg border border-white/10 space-y-4"
+            >
+              <h3 className="font-semibold text-base text-white border-b border-white/10 pb-3">
                 {cat.name} ({cat.skills.length})
               </h3>
 
@@ -156,21 +165,21 @@ export default function AdminSkillsPage() {
                 {cat.skills.map((s) => (
                   <div
                     key={s.id}
-                    className="p-3 rounded-lg bg-[#f7f9fb] border border-gray-200 flex items-center justify-between font-mono text-xs"
+                    className="p-3 rounded-md bg-[#0a0b0d] border border-white/10 flex items-center justify-between text-sm"
                   >
-                    <div>
-                      <span className="font-bold text-gray-900">{s.name}</span>
-                      {s.yearsOfExp && (
-                        <span className="text-gray-400 font-normal ml-2 text-[11px]">
-                          ({s.yearsOfExp} yrs)
+                    <div className="flex items-baseline gap-2 min-w-0">
+                      <span className="font-medium text-white truncate">{s.name}</span>
+                      {s.yearsOfExp ? (
+                        <span className="text-slate-400 font-mono text-xs shrink-0">
+                          {s.yearsOfExp} yrs
                         </span>
-                      )}
+                      ) : null}
                     </div>
                     <button
                       onClick={() => handleDeleteSkill(s.id)}
-                      className="text-rose-600 hover:text-rose-800 text-xs font-bold px-2 py-0.5"
+                      className="text-rose-400 hover:text-rose-300 text-xs font-mono px-2 py-1 cursor-pointer"
                     >
-                      ×
+                      Remove
                     </button>
                   </div>
                 ))}
@@ -179,7 +188,6 @@ export default function AdminSkillsPage() {
           ))}
         </div>
       )}
-
     </div>
   );
 }

@@ -35,6 +35,8 @@ export default function AdminExperiencesPage() {
   };
 
   const [formData, setFormData] = useState(initialForm);
+  const [submitting, setSubmitting] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
 
   const fetchExperiences = async () => {
     setLoading(true);
@@ -52,9 +54,6 @@ export default function AdminExperiencesPage() {
   useEffect(() => {
     fetchExperiences();
   }, []);
-
-  const [submitting, setSubmitting] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
 
   const openCreateForm = () => {
     setFormData(initialForm);
@@ -83,7 +82,7 @@ export default function AdminExperiencesPage() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm('Are you sure you want to delete this experience record?')) return;
+    if (!confirm('Delete this experience record?')) return;
     try {
       await fetch(`/api/experiences/${id}`, { method: 'DELETE' });
       fetchExperiences();
@@ -136,90 +135,95 @@ export default function AdminExperiencesPage() {
     }
   };
 
+  const inputClass =
+    'w-full px-3 py-2 rounded-md bg-[#0a0b0d] border border-white/15 text-white placeholder-slate-500 text-sm focus:border-sky-400 focus:outline-none transition-colors';
+
   return (
-    <div className="space-y-6 max-w-5xl mx-auto">
-      
-      <div className="flex justify-between items-center">
-        <div>
-          <h2 className="text-2xl font-bold font-sans text-[#091426]">
-            Work Experience Manager
-          </h2>
-          <p className="text-xs text-gray-500 font-mono">Manage career history timeline and key achievements</p>
+    <div className="space-y-6 max-w-5xl">
+      <div className="flex flex-wrap justify-between items-center gap-4">
+        <div className="space-y-1">
+          <h2 className="text-2xl font-bold text-white">Work experience</h2>
+          <p className="text-sm text-slate-400">
+            Manage past roles, dates, and accomplishments.
+          </p>
         </div>
 
         {!isEditing && (
           <button
             onClick={openCreateForm}
-            className="px-4 py-2 bg-[#006591] hover:bg-[#091426] text-white font-semibold text-xs font-mono rounded-lg transition-colors shadow-xs"
+            className="px-4 py-2 bg-white hover:bg-slate-200 text-[#0a0b0d] font-medium text-sm rounded-md transition-colors cursor-pointer"
           >
-            + Add Experience
+            + Add experience
           </button>
         )}
       </div>
 
       {isEditing ? (
-        <form onSubmit={handleSubmit} className="bg-white p-6 sm:p-8 rounded-xl border border-[#e0e3e5] shadow-xs space-y-6">
-          <h3 className="font-bold text-lg text-[#091426] border-b border-gray-200 pb-3">
-            {editingId ? 'Edit Work Experience' : 'Add Work Experience'}
+        <form
+          onSubmit={handleSubmit}
+          className="bg-[#111318] p-6 sm:p-8 rounded-lg border border-white/10 space-y-6"
+        >
+          <h3 className="font-semibold text-lg text-white border-b border-white/10 pb-3">
+            {editingId ? 'Edit experience' : 'Add experience'}
           </h3>
 
           {formError && (
-            <div className="p-4 bg-rose-50 border border-rose-200 text-rose-800 rounded-lg text-xs font-mono font-bold flex items-center justify-between">
-              <span>⚠️ {formError}</span>
+            <div className="p-4 bg-rose-950/50 border border-rose-500/30 text-rose-300 rounded-md text-sm flex items-center justify-between gap-4">
+              <span>{formError}</span>
               <button
                 type="button"
                 onClick={() => setFormError(null)}
-                className="text-rose-600 hover:text-rose-900 font-bold ml-2 text-sm"
+                className="text-rose-300 hover:text-white font-mono text-xs cursor-pointer"
               >
-                ×
+                Dismiss
               </button>
             </div>
           )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-1">
-              <label className="block text-xs font-mono text-gray-700">Company Name *</label>
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-slate-300">Company</label>
               <input
                 type="text"
                 required
                 value={formData.company}
                 onChange={(e) => setFormData({ ...formData, company: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded text-sm outline-hidden"
+                className={inputClass}
               />
             </div>
 
-            <div className="space-y-1">
-              <label className="block text-xs font-mono text-gray-700">Role Title *</label>
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-slate-300">Role</label>
               <input
                 type="text"
                 required
                 value={formData.role}
                 onChange={(e) => setFormData({ ...formData, role: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded text-sm outline-hidden"
+                className={inputClass}
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="space-y-1">
-              <label className="block text-xs font-mono text-gray-700">Start Date *</label>
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-slate-300">Start date</label>
               <input
                 type="date"
                 required
                 value={formData.startDate}
                 onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded text-sm"
+                className={inputClass}
               />
             </div>
 
-            <div className="space-y-1">
-              <label className="block text-xs font-mono text-gray-700">End Date</label>
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-slate-300">End date</label>
               <input
                 type="date"
                 disabled={formData.isCurrent}
                 value={formData.endDate}
                 onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded text-sm disabled:bg-gray-100"
+                className={`${inputClass} disabled:opacity-40`}
               />
             </div>
 
@@ -229,49 +233,51 @@ export default function AdminExperiencesPage() {
                 type="checkbox"
                 checked={formData.isCurrent}
                 onChange={(e) => setFormData({ ...formData, isCurrent: e.target.checked })}
-                className="w-4 h-4 text-[#006591]"
+                className="w-4 h-4 accent-sky-400 rounded"
               />
-              <label htmlFor="currentJob" className="text-xs font-mono text-gray-800 font-semibold">
-                Current Role
+              <label htmlFor="currentJob" className="text-sm text-slate-200">
+                Current role
               </label>
             </div>
           </div>
 
-          <div className="space-y-1">
-            <label className="block text-xs font-mono text-gray-700">Description *</label>
+          <div className="space-y-2">
+            <label className="block text-sm font-medium text-slate-300">Description</label>
             <textarea
               rows={3}
               required
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded text-sm outline-hidden"
+              className={inputClass}
             />
           </div>
 
-          <div className="space-y-1">
-            <label className="block text-xs font-mono text-gray-700">Achievements (one bullet per line)</label>
+          <div className="space-y-2">
+            <label className="block text-sm font-medium text-slate-300">
+              Highlights (one per line)
+            </label>
             <textarea
               rows={4}
               value={formData.achievementsText}
               onChange={(e) => setFormData({ ...formData, achievementsText: e.target.value })}
-              placeholder="Reduced app launch latency by 45%&#10;Architected declarative design system..."
-              className="w-full px-3 py-2 border border-gray-300 rounded text-sm outline-hidden"
+              placeholder="Reduced app launch latency by 45%&#10;Built shared SwiftUI component library..."
+              className={inputClass}
             />
           </div>
 
-          <div className="flex gap-4">
+          <div className="flex items-center gap-4">
             <button
               type="submit"
               disabled={submitting}
-              className="px-6 py-2 bg-[#091426] hover:bg-[#006591] text-white rounded text-xs font-mono font-bold disabled:opacity-50 transition-colors"
+              className="px-6 py-3 bg-white hover:bg-slate-200 text-[#0a0b0d] rounded-md text-sm font-medium disabled:opacity-50 transition-colors cursor-pointer"
             >
-              {submitting ? 'Saving Experience...' : editingId ? 'Update Experience' : 'Save Experience'}
+              {submitting ? 'Saving...' : editingId ? 'Update' : 'Save'}
             </button>
             <button
               type="button"
               disabled={submitting}
               onClick={() => setIsEditing(false)}
-              className="px-6 py-2 bg-gray-100 text-gray-700 rounded text-xs font-mono disabled:opacity-50"
+              className="px-4 py-3 text-slate-300 hover:text-white rounded-md text-sm border border-white/15 cursor-pointer"
             >
               Cancel
             </button>
@@ -280,32 +286,46 @@ export default function AdminExperiencesPage() {
       ) : (
         <div className="space-y-4">
           {loading ? (
-            <div className="p-8 text-center font-mono text-xs text-gray-500">Loading experiences...</div>
+            <div className="p-8 text-sm font-mono text-slate-400">Loading experiences...</div>
           ) : (
             experiences.map((exp) => (
-              <div key={exp.id} className="bg-white p-6 rounded-xl border border-[#e0e3e5] shadow-xs flex justify-between items-start gap-4">
+              <div
+                key={exp.id}
+                className="bg-[#111318] p-6 rounded-lg border border-white/10 flex flex-col sm:flex-row justify-between items-start gap-4"
+              >
                 <div className="space-y-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-bold text-gray-900 font-sans">{exp.role}</span>
-                    <span className="text-xs font-mono text-[#006591] font-semibold">@ {exp.company}</span>
-                    <span className="text-[11px] font-mono text-gray-500 bg-gray-50 px-2 py-0.5 rounded border border-gray-200 ml-auto sm:ml-0">
-                      {new Date(exp.startDate).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })} - {' '}
-                      {exp.isCurrent ? 'Present' : exp.endDate ? new Date(exp.endDate).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : 'N/A'}
+                  <div className="flex flex-wrap items-baseline gap-3">
+                    <span className="font-semibold text-white">{exp.role}</span>
+                    <span className="text-sm font-mono text-sky-400">{exp.company}</span>
+                    <span className="text-xs font-mono text-slate-400">
+                      {new Date(exp.startDate).toLocaleDateString('en-US', {
+                        month: 'short',
+                        year: 'numeric',
+                      })}{' '}
+                      –{' '}
+                      {exp.isCurrent
+                        ? 'Present'
+                        : exp.endDate
+                          ? new Date(exp.endDate).toLocaleDateString('en-US', {
+                              month: 'short',
+                              year: 'numeric',
+                            })
+                          : 'N/A'}
                     </span>
                   </div>
-                  <p className="text-xs text-gray-600 font-sans">{exp.description}</p>
+                  <p className="text-sm text-slate-400">{exp.description}</p>
                 </div>
 
                 <div className="flex items-center gap-2 font-mono text-xs shrink-0">
                   <button
                     onClick={() => openEditForm(exp)}
-                    className="px-3 py-1 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded"
+                    className="px-3 py-1 bg-white/10 hover:bg-white/15 text-white rounded cursor-pointer"
                   >
                     Edit
                   </button>
                   <button
                     onClick={() => handleDelete(exp.id)}
-                    className="px-3 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded"
+                    className="px-3 py-1 bg-rose-950/50 hover:bg-rose-900/70 text-rose-300 rounded cursor-pointer"
                   >
                     Delete
                   </button>
@@ -315,7 +335,6 @@ export default function AdminExperiencesPage() {
           )}
         </div>
       )}
-
     </div>
   );
 }

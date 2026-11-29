@@ -57,6 +57,8 @@ export default function AdminProjectsPage() {
   };
 
   const [formData, setFormData] = useState(initialForm);
+  const [submitting, setSubmitting] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
 
   const fetchProjects = async () => {
     setLoading(true);
@@ -74,9 +76,6 @@ export default function AdminProjectsPage() {
   useEffect(() => {
     fetchProjects();
   }, []);
-
-  const [submitting, setSubmitting] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
 
   const openCreateForm = () => {
     setFormData(initialForm);
@@ -116,7 +115,7 @@ export default function AdminProjectsPage() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm('Are you sure you want to delete this project?')) return;
+    if (!confirm('Delete this project?')) return;
     try {
       await fetch(`/api/projects/${id}`, { method: 'DELETE' });
       fetchProjects();
@@ -147,10 +146,13 @@ export default function AdminProjectsPage() {
     setSubmitting(true);
     setFormError(null);
 
-    // Auto slugify title if slug is empty
     let finalSlug = formData.slug.trim();
     if (!finalSlug && formData.title) {
-      finalSlug = formData.title.toLowerCase().trim().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+      finalSlug = formData.title
+        .toLowerCase()
+        .trim()
+        .replace(/\s+/g, '-')
+        .replace(/[^a-z0-9-]/g, '');
     }
 
     const payload = { ...formData, slug: finalSlug };
@@ -184,293 +186,298 @@ export default function AdminProjectsPage() {
     }
   };
 
+  const inputClass =
+    'w-full px-3 py-2 rounded-md bg-[#0a0b0d] border border-white/15 text-white placeholder-slate-500 text-sm focus:border-sky-400 focus:outline-none transition-colors';
+
   return (
-    <div className="space-y-6">
-      
-      <div className="flex justify-between items-center">
-        <div>
-          <h2 className="text-2xl font-bold font-sans text-[#091426]">
-            Projects & Case Studies Manager
-          </h2>
-          <p className="text-xs text-gray-500 font-mono">Create, update, or remove portfolio showcase projects</p>
+    <div className="space-y-6 max-w-6xl">
+      <div className="flex flex-wrap justify-between items-center gap-4">
+        <div className="space-y-1">
+          <h2 className="text-2xl font-bold text-white">Projects</h2>
+          <p className="text-sm text-slate-400">
+            Create, edit, feature, or remove portfolio case studies.
+          </p>
         </div>
 
         {!isEditing && (
           <button
             onClick={openCreateForm}
-            className="px-4 py-2 bg-[#006591] hover:bg-[#091426] text-white font-semibold text-xs font-mono rounded-lg transition-colors shadow-xs"
+            className="px-4 py-2 bg-white hover:bg-slate-200 text-[#0a0b0d] font-medium text-sm rounded-md transition-colors cursor-pointer"
           >
-            + Create New Project
+            + New project
           </button>
         )}
       </div>
 
-      {/* Modal / Form view */}
       {isEditing ? (
-        <form onSubmit={handleSubmit} className="bg-white p-6 sm:p-8 rounded-xl border border-[#e0e3e5] shadow-xs space-y-6">
-          <div className="flex justify-between items-center border-b border-gray-200 pb-4">
-            <h3 className="font-bold text-lg text-[#091426]">
-              {editingId ? 'Edit Project' : 'Create New Project'}
+        <form
+          onSubmit={handleSubmit}
+          className="bg-[#111318] p-6 sm:p-8 rounded-lg border border-white/10 space-y-6"
+        >
+          <div className="flex justify-between items-center border-b border-white/10 pb-4">
+            <h3 className="font-semibold text-lg text-white">
+              {editingId ? 'Edit project' : 'New project'}
             </h3>
             <button
               type="button"
               onClick={() => setIsEditing(false)}
-              className="text-xs font-mono text-gray-500 hover:text-gray-900"
+              className="text-sm text-slate-400 hover:text-white cursor-pointer"
             >
               Cancel
             </button>
           </div>
 
           {formError && (
-            <div className="p-4 bg-rose-50 border border-rose-200 text-rose-800 rounded-lg text-xs font-mono font-bold flex items-center justify-between">
-              <span>⚠️ {formError}</span>
+            <div className="p-4 bg-rose-950/50 border border-rose-500/30 text-rose-300 rounded-md text-sm flex items-center justify-between gap-4">
+              <span>{formError}</span>
               <button
                 type="button"
                 onClick={() => setFormError(null)}
-                className="text-rose-600 hover:text-rose-900 font-bold ml-2 text-sm"
+                className="text-rose-300 hover:text-white font-mono text-xs cursor-pointer"
               >
-                ×
+                Dismiss
               </button>
             </div>
           )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-1">
-              <label className="block text-xs font-mono text-gray-700">Project Title *</label>
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-slate-300">Title</label>
               <input
                 type="text"
                 required
                 value={formData.title}
                 onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded text-sm outline-hidden"
+                className={inputClass}
               />
             </div>
 
-            <div className="space-y-1">
-              <label className="block text-xs font-mono text-gray-700">URL Slug *</label>
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-slate-300">URL slug</label>
               <input
                 type="text"
                 required
                 value={formData.slug}
                 onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
-                placeholder="my-cool-app"
-                className="w-full px-3 py-2 border border-gray-300 rounded text-sm outline-hidden"
+                placeholder="my-app"
+                className={inputClass}
               />
             </div>
           </div>
 
-          <div className="space-y-1">
-            <label className="block text-xs font-mono text-gray-700">Tagline *</label>
+          <div className="space-y-2">
+            <label className="block text-sm font-medium text-slate-300">Tagline</label>
             <input
               type="text"
               required
               value={formData.tagline}
               onChange={(e) => setFormData({ ...formData, tagline: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded text-sm outline-hidden"
+              className={inputClass}
             />
           </div>
 
-          <div className="space-y-1">
-            <label className="block text-xs font-mono text-gray-700">Short Description *</label>
+          <div className="space-y-2">
+            <label className="block text-sm font-medium text-slate-300">Short description</label>
             <textarea
               rows={2}
               required
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded text-sm outline-hidden"
+              className={inputClass}
             />
           </div>
 
-          {/* The Challenge & The Solution */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-1 bg-rose-50/50 p-4 rounded-lg border border-rose-200">
-              <label className="block text-xs font-mono font-bold text-rose-800 uppercase">🔴 The Challenge</label>
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-rose-300">The problem</label>
               <textarea
                 rows={3}
                 value={formData.challenge}
                 onChange={(e) => setFormData({ ...formData, challenge: e.target.value })}
-                placeholder="Describe the operational or technical bottleneck..."
-                className="w-full px-3 py-2 border border-gray-300 rounded text-sm outline-hidden bg-white"
+                placeholder="Describe the bottleneck or problem..."
+                className={inputClass}
               />
             </div>
 
-            <div className="space-y-1 bg-emerald-50/50 p-4 rounded-lg border border-emerald-200">
-              <label className="block text-xs font-mono font-bold text-emerald-800 uppercase">🟢 The Solution</label>
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-emerald-300">The solution</label>
               <textarea
                 rows={3}
                 value={formData.solution}
                 onChange={(e) => setFormData({ ...formData, solution: e.target.value })}
-                placeholder="Describe the engineering resolution..."
-                className="w-full px-3 py-2 border border-gray-300 rounded text-sm outline-hidden bg-white"
+                placeholder="Describe how you solved it..."
+                className={inputClass}
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="space-y-1">
-              <label className="block text-xs font-mono text-gray-700">Platform</label>
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-slate-300">Platform</label>
               <select
                 value={formData.platform}
-                onChange={(e) => setFormData({ ...formData, platform: e.target.value as typeof formData.platform })}
-                className="w-full px-3 py-2 border border-gray-300 rounded text-sm bg-white"
+                onChange={(e) =>
+                  setFormData({
+                    ...formData,
+                    platform: e.target.value as typeof formData.platform,
+                  })
+                }
+                className={inputClass}
               >
-                <option value="IOS">iOS Native</option>
-                <option value="ANDROID">Android Native</option>
+                <option value="IOS">iOS</option>
+                <option value="ANDROID">Android</option>
                 <option value="CROSS_PLATFORM">Cross-Platform</option>
               </select>
             </div>
 
-            <div className="space-y-1">
-              <label className="block text-xs font-mono text-gray-700">Status</label>
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-slate-300">Status</label>
               <select
                 value={formData.status}
                 onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded text-sm bg-white"
+                className={inputClass}
               >
-                <option value="COMPLETED">Completed</option>
-                <option value="IN_DEVELOPMENT">In Development</option>
-                <option value="MAINTENANCE">Maintenance</option>
+                <option value="COMPLETED">Shipped</option>
+                <option value="IN_DEVELOPMENT">In development</option>
+                <option value="MAINTENANCE">Maintained</option>
                 <option value="ARCHIVED">Archived</option>
               </select>
             </div>
 
-            <div className="space-y-1">
-              <label className="block text-xs font-mono text-gray-700">Architecture</label>
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-slate-300">Architecture</label>
               <input
                 type="text"
                 value={formData.architecture}
                 onChange={(e) => setFormData({ ...formData, architecture: e.target.value })}
                 placeholder="Clean Architecture + MVVM"
-                className="w-full px-3 py-2 border border-gray-300 rounded text-sm"
+                className={inputClass}
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-1">
-              <label className="block text-xs font-mono text-gray-700">Downloads Count</label>
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-slate-300">Downloads</label>
               <input
                 type="number"
                 min={0}
                 value={formData.downloadsCount}
-                onChange={(e) => setFormData({ ...formData, downloadsCount: parseInt(e.target.value) || 0 })}
+                onChange={(e) =>
+                  setFormData({ ...formData, downloadsCount: parseInt(e.target.value) || 0 })
+                }
                 placeholder="e.g. 10000"
-                className="w-full px-3 py-2 border border-gray-300 rounded text-sm outline-hidden"
+                className={inputClass}
               />
             </div>
 
-            <div className="space-y-1">
-              <label className="block text-xs font-mono text-gray-700">Rating (0.0 - 5.0)</label>
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-slate-300">Rating (0.0 – 5.0)</label>
               <input
                 type="number"
                 step="0.1"
                 min={0}
                 max={5}
                 value={formData.rating}
-                onChange={(e) => setFormData({ ...formData, rating: parseFloat(e.target.value) || 0 })}
-                placeholder="e.g. 4.9"
-                className="w-full px-3 py-2 border border-gray-300 rounded text-sm outline-hidden"
+                onChange={(e) =>
+                  setFormData({ ...formData, rating: parseFloat(e.target.value) || 0 })
+                }
+                placeholder="e.g. 4.8"
+                className={inputClass}
               />
             </div>
           </div>
 
-          <div className="p-4 bg-amber-50/50 rounded-lg border border-amber-200/80 flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center space-x-3">
-              <button
-                type="button"
-                role="switch"
-                aria-checked={formData.featured}
-                onClick={() => setFormData({ ...formData, featured: !formData.featured })}
-                className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-hidden ${
-                  formData.featured ? 'bg-[#006591]' : 'bg-gray-300'
-                }`}
-              >
-                <span
-                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-xs ring-0 transition duration-200 ease-in-out ${
-                    formData.featured ? 'translate-x-5' : 'translate-x-0'
-                  }`}
-                />
-              </button>
+          <div className="p-4 bg-[#0a0b0d] rounded-md border border-white/10 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <input
+                id="featuredProject"
+                type="checkbox"
+                checked={formData.featured}
+                onChange={(e) => setFormData({ ...formData, featured: e.target.checked })}
+                className="w-4 h-4 accent-sky-400 rounded"
+              />
               <div>
                 <label
-                  onClick={() => setFormData({ ...formData, featured: !formData.featured })}
-                  className="block text-xs font-mono font-bold text-gray-900 cursor-pointer select-none"
+                  htmlFor="featuredProject"
+                  className="block text-sm font-medium text-white cursor-pointer"
                 >
-                  Featured Project Showcase
+                  Feature on homepage
                 </label>
-                <p className="text-[11px] text-gray-500 font-mono">Highlight this project on the homepage featured section</p>
+                <p className="text-xs text-slate-400">
+                  Show this project in the homepage selected projects section.
+                </p>
               </div>
             </div>
 
             {formData.featured && (
-              <div className="flex items-center space-x-2">
-                <label className="text-xs font-mono text-gray-700 font-medium">Featured Order:</label>
+              <div className="flex items-center gap-2">
+                <label className="text-sm text-slate-300">Order:</label>
                 <input
                   type="number"
                   min={0}
                   value={formData.featuredOrder}
-                  onChange={(e) => setFormData({ ...formData, featuredOrder: parseInt(e.target.value) || 0 })}
-                  className="w-20 px-3 py-1 border border-gray-300 rounded text-xs bg-white font-mono font-semibold"
+                  onChange={(e) =>
+                    setFormData({ ...formData, featuredOrder: parseInt(e.target.value) || 0 })
+                  }
+                  className="w-20 px-3 py-1 bg-[#111318] border border-white/15 rounded-md text-sm text-white font-mono"
                 />
               </div>
             )}
           </div>
 
-          {/* External Links */}
-          <div className="space-y-3 pt-2 border-t border-gray-200">
-            <h4 className="text-xs font-mono font-bold text-gray-700 uppercase">
-              🔗 External Links & Store URLs
-            </h4>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="space-y-1">
-                <label className="block text-xs font-mono text-gray-700">GitHub Repository URL</label>
+          <div className="space-y-4 pt-4 border-t border-white/10">
+            <h4 className="text-sm font-semibold text-white">External links</h4>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <label className="block text-sm font-medium text-slate-300">GitHub URL</label>
                 <input
                   type="url"
                   value={formData.githubUrl}
                   onChange={(e) => setFormData({ ...formData, githubUrl: e.target.value })}
                   placeholder="https://github.com/..."
-                  className="w-full px-3 py-2 border border-gray-300 rounded text-sm outline-hidden"
+                  className={inputClass}
                 />
               </div>
 
-              <div className="space-y-1">
-                <label className="block text-xs font-mono text-gray-700">App Store URL</label>
+              <div className="space-y-2">
+                <label className="block text-sm font-medium text-slate-300">App Store URL</label>
                 <input
                   type="url"
                   value={formData.appStoreUrl}
                   onChange={(e) => setFormData({ ...formData, appStoreUrl: e.target.value })}
                   placeholder="https://apps.apple.com/..."
-                  className="w-full px-3 py-2 border border-gray-300 rounded text-sm outline-hidden"
+                  className={inputClass}
                 />
               </div>
 
-              <div className="space-y-1">
-                <label className="block text-xs font-mono text-gray-700">Play Store URL</label>
+              <div className="space-y-2">
+                <label className="block text-sm font-medium text-slate-300">Google Play URL</label>
                 <input
                   type="url"
                   value={formData.playStoreUrl}
                   onChange={(e) => setFormData({ ...formData, playStoreUrl: e.target.value })}
                   placeholder="https://play.google.com/..."
-                  className="w-full px-3 py-2 border border-gray-300 rounded text-sm outline-hidden"
+                  className={inputClass}
                 />
               </div>
 
-              <div className="space-y-1 sm:col-span-3">
-                <label className="block text-xs font-mono text-gray-700">Demo URL</label>
+              <div className="space-y-2">
+                <label className="block text-sm font-medium text-slate-300">Demo URL</label>
                 <input
                   type="url"
                   value={formData.demoUrl}
                   onChange={(e) => setFormData({ ...formData, demoUrl: e.target.value })}
                   placeholder="https://demo.example.com"
-                  className="w-full px-3 py-2 border border-gray-300 rounded text-sm outline-hidden"
+                  className={inputClass}
                 />
               </div>
             </div>
           </div>
 
-          <div className="space-y-1 pt-2 border-t border-gray-200">
+          <div className="pt-4 border-t border-white/10">
             <FileUpload
-              label="Cover Image (MinIO Storage)"
+              label="Cover image"
               value={formData.coverImageUrl}
               onChange={(url) => setFormData({ ...formData, coverImageUrl: url })}
               folder="projects"
@@ -478,92 +485,73 @@ export default function AdminProjectsPage() {
             />
           </div>
 
-          <div className="flex gap-4">
+          <div className="flex items-center gap-4">
             <button
               type="submit"
               disabled={submitting}
-              className="px-6 py-2 bg-[#091426] hover:bg-[#006591] text-white rounded text-xs font-mono font-bold disabled:opacity-50 transition-colors"
+              className="px-6 py-3 bg-white hover:bg-slate-200 text-[#0a0b0d] rounded-md text-sm font-medium disabled:opacity-50 transition-colors cursor-pointer"
             >
-              {submitting ? 'Saving Project...' : editingId ? 'Update Project' : 'Save Project'}
+              {submitting ? 'Saving...' : editingId ? 'Update project' : 'Save project'}
             </button>
             <button
               type="button"
               disabled={submitting}
               onClick={() => setIsEditing(false)}
-              className="px-6 py-2 bg-[#e0e3e5] text-gray-700 rounded text-xs font-mono disabled:opacity-50"
+              className="px-4 py-3 text-slate-300 hover:text-white rounded-md text-sm border border-white/15 cursor-pointer"
             >
               Cancel
             </button>
           </div>
         </form>
       ) : (
-        /* Projects Table View */
-        <div className="bg-white rounded-xl border border-[#e0e3e5] shadow-xs overflow-x-auto">
+        <div className="bg-[#111318] rounded-lg border border-white/10 overflow-x-auto">
           {loading ? (
-            <div className="p-8 text-center font-mono text-xs text-gray-500">Loading projects...</div>
+            <div className="p-8 text-sm font-mono text-slate-400">Loading projects...</div>
           ) : (
-            <table className="w-full text-left text-xs font-sans">
-              <thead className="bg-[#f7f9fb] border-b border-gray-200 font-mono text-gray-500 uppercase">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-[#0a0b0d] border-b border-white/10 text-slate-400 font-mono text-xs">
                 <tr>
-                  <th className="p-4">Title</th>
-                  <th className="p-4">Platform</th>
-                  <th className="p-4">Downloads</th>
-                  <th className="p-4">Featured</th>
-                  <th className="p-4 text-right">Actions</th>
+                  <th className="p-4 font-medium">Title</th>
+                  <th className="p-4 font-medium">Platform</th>
+                  <th className="p-4 font-medium">Downloads</th>
+                  <th className="p-4 font-medium">Featured</th>
+                  <th className="p-4 font-medium text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-white/10">
                 {projects.map((proj) => (
-                  <tr key={proj.id} className="hover:bg-gray-50/80">
+                  <tr key={proj.id} className="hover:bg-white/[0.02]">
                     <td className="p-4">
-                      <div className="font-bold text-gray-900">{proj.title}</div>
-                      <div className="text-gray-400 font-mono text-[11px]">{proj.slug}</div>
+                      <div className="font-medium text-white">{proj.title}</div>
+                      <div className="text-slate-400 font-mono text-xs">{proj.slug}</div>
                     </td>
-                    <td className="p-4 font-mono font-semibold text-[#006591]">
-                      {proj.platform}
-                    </td>
-                    <td className="p-4 font-mono">
-                      {proj.downloadsCount ? `${proj.downloadsCount.toLocaleString()}+` : '-'}
+                    <td className="p-4 font-mono text-xs text-sky-400">{proj.platform}</td>
+                    <td className="p-4 font-mono text-xs text-slate-300">
+                      {proj.downloadsCount ? proj.downloadsCount.toLocaleString() : '—'}
                     </td>
                     <td className="p-4">
-                      <div className="flex items-center space-x-2">
-                        <button
-                          type="button"
-                          role="switch"
-                          aria-checked={proj.featured}
-                          onClick={() => handleToggleFeatured(proj)}
-                          title={proj.featured ? 'Click to unfeature' : 'Click to feature'}
-                          className={`relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-hidden ${
-                            proj.featured ? 'bg-emerald-500' : 'bg-gray-300'
-                          }`}
-                        >
-                          <span
-                            className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-xs ring-0 transition duration-200 ease-in-out ${
-                              proj.featured ? 'translate-x-4' : 'translate-x-0'
-                            }`}
-                          />
-                        </button>
-                        <span className="font-mono text-xs">
-                          {proj.featured ? (
-                            <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">
-                              YES ({proj.featuredOrder})
-                            </span>
-                          ) : (
-                            <span className="text-gray-400">No</span>
-                          )}
-                        </span>
-                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleToggleFeatured(proj)}
+                        className={`px-3 py-1 rounded text-xs font-mono border cursor-pointer transition-colors ${
+                          proj.featured
+                            ? 'bg-emerald-950/60 text-emerald-300 border-emerald-500/30'
+                            : 'bg-[#0a0b0d] text-slate-400 border-white/10 hover:text-white'
+                        }`}
+                      >
+                        {proj.featured ? `Featured (#${proj.featuredOrder})` : 'Not featured'}
+                      </button>
                     </td>
-                    <td className="p-4 text-right space-x-2 font-mono">
+                    <td className="p-4 text-right space-x-2 font-mono text-xs whitespace-nowrap">
                       <button
                         onClick={() => openEditForm(proj)}
-                        className="px-2.5 py-1 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded"
+                        className="px-3 py-1 bg-white/10 hover:bg-white/15 text-white rounded cursor-pointer"
                       >
                         Edit
                       </button>
                       <button
                         onClick={() => handleDelete(proj.id)}
-                        className="px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded"
+                        className="px-3 py-1 bg-rose-950/50 hover:bg-rose-900/70 text-rose-300 rounded cursor-pointer"
                       >
                         Delete
                       </button>
@@ -575,7 +563,6 @@ export default function AdminProjectsPage() {
           )}
         </div>
       )}
-
     </div>
   );
 }
