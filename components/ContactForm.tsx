@@ -42,34 +42,37 @@ export default function ContactForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-[#111318] p-6 sm:p-8 rounded-lg border border-white/10 space-y-6"
+      className="bg-white border border-[var(--border-hairline)] border-t-[3px] border-t-[#4D2DB7] p-6 sm:p-10 space-y-6"
     >
-      <div className="space-y-1">
-        <h2 className="text-xl font-semibold text-white">Send a message</h2>
-        <p className="text-sm text-slate-400">
+      <div className="space-y-2">
+        <h2 className="type-heading text-[var(--ink-primary)]">Send a message</h2>
+        <p className="type-body text-[var(--ink-muted)] max-w-[56ch]">
           Messages go straight to my inbox. I usually reply within one business day.
         </p>
       </div>
 
       {status === 'success' && (
-        <div className="p-4 rounded-md bg-emerald-950/50 border border-emerald-500/30 text-emerald-300 text-sm">
-          <p className="font-medium">Message sent</p>
-          <p className="text-xs text-emerald-300/80 mt-1">
+        <div className="p-4 bg-[#F3F0FC] border-l-[3px] border-l-[#4D2DB7] text-[var(--ink-primary)] type-sm space-y-1">
+          <p className="font-semibold">Message sent</p>
+          <p className="text-[var(--ink-muted)]">
             Thanks for reaching out. I will get back to you soon.
           </p>
         </div>
       )}
 
       {status === 'error' && (
-        <div className="p-4 rounded-md bg-rose-950/50 border border-rose-500/30 text-rose-300 text-sm">
-          <p className="font-medium">Could not send message</p>
-          <p className="text-xs text-rose-300/80 mt-1">{errorMessage}</p>
+        <div className="p-4 bg-rose-50 border-l-[3px] border-l-rose-700 text-rose-950 type-sm space-y-1">
+          <p className="font-semibold">Could not send message</p>
+          <p className="text-rose-800">{errorMessage}</p>
         </div>
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
         <div className="space-y-2">
-          <label htmlFor="senderName" className="block text-sm font-medium text-slate-300">
+          <label
+            htmlFor="senderName"
+            className="block type-sm font-medium text-[var(--ink-primary)]"
+          >
             Name
           </label>
           <input
@@ -79,12 +82,15 @@ export default function ContactForm() {
             value={formData.senderName}
             onChange={(e) => setFormData({ ...formData, senderName: e.target.value })}
             placeholder="Your name"
-            className="w-full px-3 py-2 rounded-md bg-[#0a0b0d] border border-white/15 text-white placeholder-slate-500 focus:border-sky-400 focus:outline-none text-sm transition-colors"
+            className="w-full px-4 py-3 bg-[var(--bg-canvas)] border border-[var(--border-hairline)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]/70 focus:border-[#4D2DB7] focus:bg-white focus:outline-none type-body transition-colors duration-200"
           />
         </div>
 
         <div className="space-y-2">
-          <label htmlFor="senderEmail" className="block text-sm font-medium text-slate-300">
+          <label
+            htmlFor="senderEmail"
+            className="block type-sm font-medium text-[var(--ink-primary)]"
+          >
             Email
           </label>
           <input
@@ -94,13 +100,16 @@ export default function ContactForm() {
             value={formData.senderEmail}
             onChange={(e) => setFormData({ ...formData, senderEmail: e.target.value })}
             placeholder="you@company.com"
-            className="w-full px-3 py-2 rounded-md bg-[#0a0b0d] border border-white/15 text-white placeholder-slate-500 focus:border-sky-400 focus:outline-none text-sm transition-colors"
+            className="w-full px-4 py-3 bg-[var(--bg-canvas)] border border-[var(--border-hairline)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]/70 focus:border-[#4D2DB7] focus:bg-white focus:outline-none type-body transition-colors duration-200"
           />
         </div>
       </div>
 
       <div className="space-y-2">
-        <label htmlFor="subject" className="block text-sm font-medium text-slate-300">
+        <label
+          htmlFor="subject"
+          className="block type-sm font-medium text-[var(--ink-primary)]"
+        >
           Subject
         </label>
         <input
@@ -109,13 +118,16 @@ export default function ContactForm() {
           required
           value={formData.subject}
           onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-          placeholder="Role inquiry, mobile app project, or consulting"
-          className="w-full px-3 py-2 rounded-md bg-[#0a0b0d] border border-white/15 text-white placeholder-slate-500 focus:border-sky-400 focus:outline-none text-sm transition-colors"
+          placeholder="Kotlin Android role, app architecture, or collaboration"
+          className="w-full px-4 py-3 bg-[var(--bg-canvas)] border border-[var(--border-hairline)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]/70 focus:border-[#4D2DB7] focus:bg-white focus:outline-none type-body transition-colors duration-200"
         />
       </div>
 
       <div className="space-y-2">
-        <label htmlFor="message" className="block text-sm font-medium text-slate-300">
+        <label
+          htmlFor="message"
+          className="block type-sm font-medium text-[var(--ink-primary)]"
+        >
           Message
         </label>
         <textarea
@@ -124,18 +136,20 @@ export default function ContactForm() {
           required
           value={formData.message}
           onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-          placeholder="Share details about the role, project scope, or timeline..."
-          className="w-full px-3 py-2 rounded-md bg-[#0a0b0d] border border-white/15 text-white placeholder-slate-500 focus:border-sky-400 focus:outline-none text-sm transition-colors resize-y"
+          placeholder="Share details about your product, team, or timeline..."
+          className="w-full px-4 py-3 bg-[var(--bg-canvas)] border border-[var(--border-hairline)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]/70 focus:border-[#4D2DB7] focus:bg-white focus:outline-none type-body transition-colors duration-200 resize-y"
         />
       </div>
 
-      <button
-        type="submit"
-        disabled={status === 'submitting'}
-        className="w-full sm:w-auto px-6 py-3 bg-white hover:bg-slate-200 text-[#0a0b0d] font-medium rounded-md text-sm transition-colors disabled:opacity-50 cursor-pointer"
-      >
-        {status === 'submitting' ? 'Sending...' : 'Send message'}
-      </button>
+      <div className="pt-2">
+        <button
+          type="submit"
+          disabled={status === 'submitting'}
+          className="w-full sm:w-auto px-7 py-3.5 bg-[#4D2DB7] hover:bg-[#3A2093] text-white font-semibold type-body transition-colors duration-200 disabled:opacity-50 cursor-pointer"
+        >
+          {status === 'submitting' ? 'Sending...' : 'Send message'}
+        </button>
+      </div>
     </form>
   );
 }

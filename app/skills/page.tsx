@@ -1,163 +1,197 @@
 import prisma from '@/lib/prisma';
+import { safeQuery } from '@/lib/safe-prisma';
 import SkillCard from '@/components/SkillCard';
+import Reveal from '@/components/Reveal';
 
 export const dynamic = 'force-dynamic';
 
+function formatMonthYear(date: Date) {
+  return new Date(date).toLocaleDateString('en-US', {
+    month: 'short',
+    year: 'numeric',
+  });
+}
+
 export default async function SkillsPage() {
-  const categories = await prisma.skillCategory.findMany({
-    orderBy: { order: 'asc' },
-    include: {
-      skills: {
-        orderBy: { order: 'asc' },
-      },
-    },
-  });
-
-  const experiences = await prisma.workExperience.findMany({
-    orderBy: { startDate: 'desc' },
-  });
-
-  const educations = await prisma.education.findMany({
-    orderBy: { order: 'asc' },
-  });
+  const [categories, experiences, educations] = await Promise.all([
+    safeQuery(
+      () =>
+        prisma.skillCategory.findMany({
+          orderBy: { order: 'asc' },
+          include: {
+            skills: {
+              orderBy: { order: 'asc' },
+            },
+          },
+        }),
+      []
+    ),
+    safeQuery(
+      () =>
+        prisma.workExperience.findMany({
+          orderBy: { startDate: 'desc' },
+        }),
+      []
+    ),
+    safeQuery(
+      () =>
+        prisma.education.findMany({
+          orderBy: { order: 'asc' },
+        }),
+      []
+    ),
+  ]);
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-16">
-      {/* 1. Header */}
-      <div className="space-y-3 max-w-2xl">
-        <h1 className="text-3xl sm:text-4xl font-bold text-white tracking-tight">
-          Skills, Experience & Education
-        </h1>
-        <p className="text-slate-400 text-base leading-relaxed">
-          Languages, mobile frameworks, past engineering roles, and academic background.
-        </p>
+    <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-14 sm:py-20 space-y-20">
+      {/* 1. Content-first Header */}
+      <div className="pb-8 border-b border-[var(--border-hairline)]">
+        <div className="space-y-3 max-w-[64ch] hero-reveal">
+          <h1 className="font-display font-bold tracking-[-0.04em] leading-[1.02] text-[clamp(2.25rem,4.6vw,3.75rem)] text-[var(--ink-primary)]">
+            Skills, experience & education
+          </h1>
+          <p className="type-body text-[var(--ink-muted)]">
+            Kotlin specialization, mobile engineering stack, career history, and academic
+            foundation.
+          </p>
+        </div>
       </div>
 
-      {/* 2. Skills Grid by Category */}
-      <section className="space-y-8">
-        <h2 className="text-2xl font-bold text-white border-b border-white/10 pb-4">
-          Technical stack
-        </h2>
+      {/* 2. Technical Stack Matrix */}
+      {categories.length > 0 && (
+        <section className="space-y-8">
+          <Reveal>
+            <h2 className="type-heading text-[var(--ink-primary)]">Technical stack</h2>
+          </Reveal>
 
-        <div className="space-y-6">
-          {categories.map((cat) => (
-            <div
-              key={cat.id}
-              className="space-y-4 bg-[#111318] p-6 rounded-lg border border-white/10"
-            >
-              <div className="flex items-baseline justify-between gap-4">
-                <h3 className="text-lg font-semibold text-white">{cat.name}</h3>
-                <span className="font-mono text-xs text-slate-400">
-                  {cat.skills.length} items
-                </span>
-              </div>
+          <Reveal delay={80}>
+            <div className="bg-white border border-[var(--border-hairline)] grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-[var(--border-hairline)]">
+              {categories.map((cat, idx) => (
+                <div
+                  key={cat.id}
+                  className={`p-6 sm:p-7 border-t-[3px] ${
+                    idx === 0 ? 'border-t-[#E8B50D]' : 'border-t-[#4D2DB7]'
+                  }`}
+                >
+                  <div className="flex items-baseline justify-between gap-3 pb-4 border-b border-[var(--border-hairline)]">
+                    <h3 className="font-display font-bold type-body text-[var(--ink-primary)]">
+                      {cat.name}
+                    </h3>
+                    <span className="type-sm text-[var(--ink-muted)] tabular-nums">
+                      {cat.skills.length}
+                    </span>
+                  </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                {cat.skills.map((skill) => (
-                  <SkillCard key={skill.id} skill={skill} />
-                ))}
-              </div>
+                  <div className="pt-2">
+                    {cat.skills.map((skill) => (
+                      <SkillCard key={skill.id} skill={skill} />
+                    ))}
+                  </div>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
-      </section>
+          </Reveal>
+        </section>
+      )}
 
       {/* 3. Work Experience */}
-      <section className="space-y-8">
-        <h2 className="text-2xl font-bold text-white border-b border-white/10 pb-4">
-          Work experience
-        </h2>
+      {experiences.length > 0 && (
+        <section className="space-y-8">
+          <Reveal>
+            <h2 className="type-heading text-[var(--ink-primary)]">Work experience</h2>
+          </Reveal>
 
-        <div className="space-y-6">
-          {experiences.map((exp) => {
-            const achievements: string[] = JSON.parse(exp.achievements || '[]');
-            return (
-              <article
-                key={exp.id}
-                className="bg-[#111318] p-6 rounded-lg border border-white/10 space-y-4"
-              >
-                <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 border-b border-white/10 pb-4">
-                  <div className="space-y-1">
-                    <p className="text-sm font-mono text-sky-400">{exp.company}</p>
-                    <h3 className="text-xl font-semibold text-white">{exp.role}</h3>
-                  </div>
+          <div className="bg-white border border-[var(--border-hairline)] divide-y divide-[var(--border-hairline)]">
+            {experiences.map((exp, idx) => {
+              let achievements: string[] = [];
+              try {
+                achievements = JSON.parse(exp.achievements || '[]');
+              } catch {
+                achievements = [];
+              }
 
-                  <p className="text-xs font-mono text-slate-400 shrink-0">
-                    {new Date(exp.startDate).toLocaleDateString('en-US', {
-                      month: 'short',
-                      year: 'numeric',
-                    })}{' '}
-                    –{' '}
-                    {exp.isCurrent
-                      ? 'Present'
-                      : exp.endDate
-                        ? new Date(exp.endDate).toLocaleDateString('en-US', {
-                            month: 'short',
-                            year: 'numeric',
-                          })
-                        : 'N/A'}
-                  </p>
-                </div>
+              return (
+                <Reveal key={exp.id} delay={idx * 100}>
+                  <article className="p-6 sm:p-9 grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+                    <div className="md:col-span-4 space-y-1.5">
+                      <p className="type-sm font-semibold text-[#4D2DB7]">{exp.company}</p>
+                      <p className="type-sm text-[var(--ink-muted)] tabular-nums">
+                        {formatMonthYear(exp.startDate)} to{' '}
+                        {exp.isCurrent
+                          ? 'Present'
+                          : exp.endDate
+                            ? formatMonthYear(exp.endDate)
+                            : 'N/A'}
+                      </p>
+                      {exp.location && (
+                        <p className="type-sm text-[var(--ink-muted)]">{exp.location}</p>
+                      )}
+                    </div>
 
-                <p className="text-sm text-slate-300 leading-relaxed">
-                  {exp.description}
-                </p>
+                    <div className="md:col-span-8 space-y-4">
+                      <h3 className="font-display font-bold type-body text-[var(--ink-primary)]">
+                        {exp.role}
+                      </h3>
 
-                {achievements.length > 0 && (
-                  <div className="space-y-2 pt-2">
-                    <h4 className="text-sm font-medium text-white">Highlights</h4>
-                    <ul className="space-y-2 text-sm text-slate-300 list-disc pl-5">
-                      {achievements.map((ach, idx) => (
-                        <li key={idx}>{ach}</li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </article>
-            );
-          })}
-        </div>
-      </section>
+                      <p className="type-body text-[var(--ink-muted)] max-w-[64ch]">
+                        {exp.description}
+                      </p>
+
+                      {achievements.length > 0 && (
+                        <ul className="space-y-2 pt-2 type-body text-[var(--ink-primary)] max-w-[64ch] list-disc pl-5 marker:text-[#4D2DB7]">
+                          {achievements.map((ach, aIdx) => (
+                            <li key={aIdx}>{ach}</li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  </article>
+                </Reveal>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* 4. Education */}
       {educations.length > 0 && (
         <section className="space-y-8">
-          <h2 className="text-2xl font-bold text-white border-b border-white/10 pb-4">
-            Education
-          </h2>
+          <Reveal>
+            <h2 className="type-heading text-[var(--ink-primary)]">Education</h2>
+          </Reveal>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {educations.map((edu) => (
-              <div
-                key={edu.id}
-                className="bg-[#111318] p-6 rounded-lg border border-white/10 space-y-3"
-              >
-                <div className="flex justify-between items-start gap-4">
-                  <div className="space-y-1">
-                    <p className="text-sm font-mono text-sky-400">{edu.institution}</p>
-                    <h3 className="text-lg font-semibold text-white">
-                      {edu.degree} in {edu.fieldOfStudy}
-                    </h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-px bg-[var(--border-hairline)] border border-[var(--border-hairline)]">
+            {educations.map((edu, idx) => (
+              <Reveal key={edu.id} delay={idx * 100} className="bg-white h-full">
+                <article className="p-6 sm:p-8 space-y-3 h-full">
+                  <div className="flex items-baseline justify-between gap-4">
+                    <p className="type-sm font-semibold text-[#4D2DB7]">
+                      {edu.institution}
+                    </p>
+                    {edu.grade && (
+                      <span className="type-sm font-medium text-[var(--ink-primary)] tabular-nums shrink-0">
+                        {edu.grade}
+                      </span>
+                    )}
                   </div>
-                  {edu.grade && (
-                    <span className="px-2 py-1 rounded bg-white/5 text-slate-200 border border-white/10 font-mono text-xs shrink-0">
-                      {edu.grade}
-                    </span>
-                  )}
-                </div>
 
-                <p className="text-xs font-mono text-slate-400">
-                  {new Date(edu.startDate).getFullYear()} –{' '}
-                  {edu.endDate ? new Date(edu.endDate).getFullYear() : 'Present'}
-                  {edu.location && ` · ${edu.location}`}
-                </p>
+                  <h3 className="font-display font-bold type-body text-[var(--ink-primary)]">
+                    {edu.degree} in {edu.fieldOfStudy}
+                  </h3>
 
-                {edu.description && (
-                  <p className="text-sm text-slate-400 leading-relaxed">
-                    {edu.description}
+                  <p className="type-sm text-[var(--ink-muted)] tabular-nums">
+                    {new Date(edu.startDate).getFullYear()} to{' '}
+                    {edu.endDate ? new Date(edu.endDate).getFullYear() : 'Present'}
+                    {edu.location ? `, ${edu.location}` : ''}
                   </p>
-                )}
-              </div>
+
+                  {edu.description && (
+                    <p className="type-body text-[var(--ink-muted)] max-w-[58ch] pt-1">
+                      {edu.description}
+                    </p>
+                  )}
+                </article>
+              </Reveal>
             ))}
           </div>
         </section>

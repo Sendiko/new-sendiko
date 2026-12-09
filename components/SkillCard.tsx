@@ -9,17 +9,27 @@ interface SkillCardProps {
 
 export default function SkillCard({ skill }: SkillCardProps) {
   return (
-    <div
-      className={`px-3 py-2 rounded-md text-sm flex items-center justify-between gap-2 border transition-colors ${
-        skill.featured
-          ? 'bg-[#181b22] border-sky-400/30 text-white'
-          : 'bg-[#0a0b0d] border-white/10 text-slate-300 hover:border-white/20'
-      }`}
-    >
-      <span className="font-medium truncate">{skill.name}</span>
+    <div className="py-3 border-b border-[var(--border-hairline)] last:border-b-0 flex items-center justify-between gap-3">
+      <div className="flex items-center gap-2.5 min-w-0">
+        {skill.featured && (
+          <span
+            aria-hidden="true"
+            className="w-1.5 h-4 bg-[#E8B50D] shrink-0 block"
+          />
+        )}
+        <span
+          className={`type-body truncate ${
+            skill.featured
+              ? 'font-semibold text-[var(--ink-primary)]'
+              : 'font-normal text-[var(--ink-primary)]/90'
+          }`}
+        >
+          {skill.name}
+        </span>
+      </div>
 
       {skill.yearsOfExp !== null && skill.yearsOfExp !== undefined && (
-        <span className="text-xs font-mono text-slate-400 shrink-0">
+        <span className="type-sm text-[var(--ink-muted)] tabular-nums shrink-0">
           {skill.yearsOfExp} yrs
         </span>
       )}

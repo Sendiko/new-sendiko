@@ -1,25 +1,27 @@
 import type { Metadata } from "next";
-import { Geist, JetBrains_Mono } from "next/font/google";
-import Navbar from "@/components/Navbar";
+import { Plus_Jakarta_Sans, Space_Grotesk } from "next/font/google";
+import PublicShell from "@/components/PublicShell";
 import Footer from "@/components/Footer";
 import "./globals.css";
 
 export const dynamic = "force-dynamic";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const spaceGrotesk = Space_Grotesk({
+  variable: "--font-space-grotesk",
   subsets: ["latin"],
+  weight: ["500", "600", "700"],
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-mono",
+const plusJakartaSans = Plus_Jakarta_Sans({
+  variable: "--font-plus-jakarta",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
 });
 
 export const metadata: Metadata = {
-  title: "Rizky Sendiko — Mobile Software Engineer",
+  title: "Rizky Sendiko | The Kotlin Specialist",
   description:
-    "Mobile software engineering portfolio and case studies by Rizky Sendiko (iOS, Android, SwiftUI, Jetpack Compose, Flutter).",
+    "Mobile engineering portfolio and shipped app case studies by Rizky Sendiko, The Kotlin Specialist.",
 };
 
 export default function RootLayout({
@@ -30,12 +32,10 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${spaceGrotesk.variable} ${plusJakartaSans.variable} h-full`}
     >
-      <body className="min-h-full flex flex-col bg-[#0a0b0d] text-[#f4f5f7] font-sans selection:bg-sky-500/20 selection:text-sky-200 antialiased">
-        <Navbar />
-        <main className="flex-1">{children}</main>
-        <Footer />
+      <body className="min-h-full flex flex-col bg-[var(--bg-canvas)] text-[var(--ink-primary)] font-sans selection:bg-[#4D2DB7] selection:text-white antialiased overflow-x-clip">
+        <PublicShell footer={<Footer />}>{children}</PublicShell>
       </body>
     </html>
   );

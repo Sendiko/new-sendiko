@@ -1,7 +1,9 @@
 import Link from 'next/link';
 import prisma from '@/lib/prisma';
+import { safeQuery } from '@/lib/safe-prisma';
 import ProjectCard from '@/components/ProjectCard';
 import SkillCard from '@/components/SkillCard';
+import Reveal from '@/components/Reveal';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,324 +13,463 @@ const PLATFORM_LABELS: Record<'IOS' | 'ANDROID' | 'CROSS_PLATFORM', string> = {
   CROSS_PLATFORM: 'Cross-Platform',
 };
 
+const STATUS_LABELS: Record<string, string> = {
+  COMPLETED: 'Shipped',
+  IN_DEVELOPMENT: 'In development',
+  MAINTENANCE: 'Maintained',
+  ARCHIVED: 'Archived',
+};
+
+function formatMonthYear(date: Date) {
+  return new Date(date).toLocaleDateString('en-US', {
+    month: 'short',
+    year: 'numeric',
+  });
+}
+
 export default async function HomePage() {
-  const profile = await prisma.profile.findFirst();
+  const [profile, featuredProjects, skillCategories, experiences, educations] =
+    await Promise.all([
+      safeQuery(() => prisma.profile.findFirst(), null),
+      safeQuery(
+        () =>
+          prisma.project.findMany({
+            where: { featured: true },
+            take: 3,
+            orderBy: { featuredOrder: 'asc' },
+            include: {
+              skills: {
+                include: { skill: true },
+              },
+            },
+          }),
+        []
+      ),
+      safeQuery(
+        () =>
+          prisma.skillCategory.findMany({
+            orderBy: { order: 'asc' },
+            include: {
+              skills: {
+                orderBy: { order: 'asc' },
+              },
+            },
+          }),
+        []
+      ),
+      safeQuery(
+        () =>
+          prisma.workExperience.findMany({
+            orderBy: { startDate: 'desc' },
+          }),
+        []
+      ),
+      safeQuery(
+        () =>
+          prisma.education.findMany({
+            orderBy: { order: 'asc' },
+          }),
+        []
+      ),
+    ]);
 
-  const featuredProjects = await prisma.project.findMany({
-    where: { featured: true },
-    take: 3,
-    orderBy: { featuredOrder: 'asc' },
-    include: {
-      skills: {
-        include: { skill: true },
-      },
-    },
-  });
-
-  const skillCategories = await prisma.skillCategory.findMany({
-    orderBy: { order: 'asc' },
-    include: {
-      skills: {
-        orderBy: { order: 'asc' },
-      },
-    },
-  });
-
-  const experiences = await prisma.workExperience.findMany({
-    orderBy: { startDate: 'desc' },
-  });
-
-  const educations = await prisma.education.findMany({
-    orderBy: { order: 'asc' },
-  });
-
-  const spotlightProject = featuredProjects[0];
+  const displayName = profile?.name || 'Rizky Sendiko';
+  const leadProject = featuredProjects[0];
+  const secondaryProjects = featuredProjects.slice(1);
 
   return (
-    <div className="space-y-24 pb-24">
-      {/* 1. Hero Section */}
-      <section className="pt-16 pb-20 px-4 sm:px-6 lg:px-8 border-b border-white/10">
-        <div className="max-w-6xl mx-auto">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-            {/* Hero Left Intro */}
-            <div className="lg:col-span-7 space-y-6">
-              <p className="text-sm font-mono text-slate-400">
-                {profile?.name || 'Rizky Sendiko'} · {profile?.location || 'Bandung, Indonesia'}
+    <div className="pb-28">
+      {/* 1. Full-Bleed Chromatic Hero bleeding to y = 0 behind borderless Navbar */}
+      <section className="relative bg-gradient-to-br from-[#4D2DB7] via-[#341A8C] to-[#190C47] text-white pt-24 sm:pt-28 pb-12 lg:pb-14 overflow-x-clip">
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 architectural-grid pointer-events-none"
+        />
+
+        <div className="relative max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
+          {/* Full-width monumental display H1 */}
+          <div className="hero-reveal" style={{ animationDelay: '60ms' }}>
+            <h1 className="font-display font-bold tracking-[-0.04em] leading-[0.95] text-[clamp(2.35rem,7.2vw,6.25rem)] text-white max-w-[16ch]">
+              {displayName}, The Kotlin Specialist
+              <span className="text-[#E8B50D]">.</span>
+            </h1>
+          </div>
+
+          {/* Slow-drawn architectural yellow rule */}
+          <div
+            aria-hidden="true"
+            className="mt-7 sm:mt-8 h-[2px] w-full bg-[#E8B50D] hero-line-reveal"
+            style={{ animationDelay: '220ms' }}
+          />
+
+          {/* Layered lower stage: razor-sharp intro + single CTA + formal portrait plate */}
+          <div className="mt-8 sm:mt-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+            <div
+              className="lg:col-span-7 space-y-7 hero-reveal"
+              style={{ animationDelay: '300ms' }}
+            >
+              <p className="type-body text-white/85 max-w-[46ch]">
+                Engineering native Android, Jetpack Compose, and cross-platform mobile
+                applications with clean architecture and lasting craft.
               </p>
 
-              <h1 className="text-4xl sm:text-5xl font-bold tracking-tight leading-tight text-white">
-                {profile?.headline ||
-                  'Mobile software engineer building iOS and Android apps.'}
-              </h1>
-
-              <p className="text-slate-400 text-base sm:text-lg max-w-2xl leading-relaxed">
-                {profile?.bio ||
-                  'I build native iOS, Android, and Flutter apps with SwiftUI, Jetpack Compose, and clean architecture.'}
-              </p>
-
-              {/* Single Primary Button + Quiet Secondary Link */}
-              <div className="pt-2 flex flex-wrap items-center gap-6">
+              <div>
                 <Link
                   href="/projects"
-                  className="px-6 py-3 bg-white hover:bg-slate-200 text-[#0a0b0d] font-medium rounded-md text-sm transition-colors"
+                  className="inline-flex items-center gap-3 px-7 py-3.5 bg-[#E8B50D] hover:bg-[#F3C42B] text-[#120F1D] font-semibold type-body transition-colors duration-200"
                 >
-                  View projects
-                </Link>
-
-                <Link
-                  href="/contact"
-                  className="text-sm font-medium text-slate-300 hover:text-white transition-colors"
-                >
-                  Get in touch →
+                  <span>Explore works</span>
+                  <span aria-hidden="true">→</span>
                 </Link>
               </div>
             </div>
 
-            {/* Hero Right Focal Piece: Featured App Preview in Device Frame */}
-            <div className="lg:col-span-5">
-              {spotlightProject ? (
-                <Link
-                  href={`/projects/${spotlightProject.slug}`}
-                  className="block bg-[#111318] border border-white/10 hover:border-white/25 rounded-lg p-6 transition-colors space-y-4"
-                >
-                  <div className="flex items-center justify-between text-xs font-mono text-slate-400">
-                    <span>Featured app</span>
-                    <span>{PLATFORM_LABELS[spotlightProject.platform]}</span>
-                  </div>
-
-                  {/* Clean Mobile Device Frame */}
-                  <div className="bg-[#0a0b0d] border border-white/15 rounded-2xl p-3 space-y-3">
-                    <div className="w-16 h-1 bg-white/15 rounded mx-auto" />
-                    <div className="relative aspect-[16/10] rounded-lg overflow-hidden bg-[#181b22] border border-white/10">
-                      {spotlightProject.coverImageUrl ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={spotlightProject.coverImageUrl}
-                          alt={spotlightProject.title}
-                          className="w-full h-full object-cover object-top"
-                        />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center text-xs font-mono text-slate-500">
-                          {spotlightProject.title}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="space-y-1">
-                    <h2 className="text-base font-semibold text-white">
-                      {spotlightProject.title}
-                    </h2>
-                    <p className="text-sm text-slate-400 line-clamp-2">
-                      {spotlightProject.tagline}
-                    </p>
-                  </div>
-
-                  {spotlightProject.architecture && (
-                    <p className="text-xs font-mono text-sky-400">
-                      {spotlightProject.architecture}
-                    </p>
-                  )}
-                </Link>
-              ) : (
-                <div className="bg-[#111318] border border-white/10 rounded-lg p-6 space-y-4">
-                  {profile?.avatarUrl && (
+            {/* Formal portrait architectural plate overlapping the horizon */}
+            <div
+              className="lg:col-span-5 lg:-mb-24 hero-reveal"
+              style={{ animationDelay: '420ms' }}
+            >
+              <div className="bg-[#130B2E] border border-white/20 border-b-[4px] border-b-[#E8B50D] overflow-hidden w-full max-w-[340px] lg:ml-auto">
+                <div className="relative aspect-[4/4.3] bg-[#1A0F42] overflow-hidden">
+                  {profile?.avatarUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={profile.avatarUrl}
-                      alt={profile.name || 'Rizky Sendiko'}
-                      className="w-24 h-24 object-cover rounded-lg border border-white/10"
+                      alt={displayName}
+                      className="w-full h-full object-cover object-top"
                     />
+                  ) : (
+                    <div className="w-full h-full architectural-grid flex flex-col justify-between p-8">
+                      <span
+                        aria-hidden="true"
+                        className="w-8 h-1 bg-[#E8B50D] block"
+                      />
+                      <div className="space-y-2">
+                        <p className="font-display font-bold text-[4rem] leading-none tracking-[-0.04em] text-white">
+                          RS
+                        </p>
+                        <p className="type-sm text-white/75">
+                          {profile?.location || 'Bandung, Indonesia'}
+                        </p>
+                      </div>
+                    </div>
                   )}
-                  <div className="space-y-1">
-                    <h2 className="text-lg font-semibold text-white">
-                      {profile?.name || 'Rizky Sendiko'}
-                    </h2>
-                    <p className="text-sm text-slate-400">
-                      {profile?.location || 'Bandung, Indonesia'}
-                    </p>
-                  </div>
                 </div>
-              )}
+
+                <div className="px-6 py-4 bg-[#130B2E] flex items-center justify-between gap-4 type-sm">
+                  <span className="font-medium text-white">{displayName}</span>
+                  <span className="text-white/70">
+                    {profile?.location || 'Bandung, Indonesia'}
+                  </span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 2. Featured Projects */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div className="space-y-1">
-            <h2 className="text-2xl sm:text-3xl font-bold text-white">
-              Selected projects
-            </h2>
-            <p className="text-sm text-slate-400">
-              Mobile apps shipped for iOS, Android, and cross-platform teams.
-            </p>
-          </div>
-          <Link
-            href="/projects"
-            className="text-sm font-medium text-sky-400 hover:text-sky-300 transition-colors"
-          >
-            All projects →
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {featuredProjects.map((project) => (
-            <ProjectCard key={project.id} project={project} />
-          ))}
-        </div>
-      </section>
-
-      {/* 3. Technical Skills */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div className="space-y-1">
-            <h2 className="text-2xl sm:text-3xl font-bold text-white">
-              Tools & stack
-            </h2>
-            <p className="text-sm text-slate-400">
-              Languages, UI frameworks, and architecture patterns I use daily.
-            </p>
-          </div>
-          <Link
-            href="/skills"
-            className="text-sm font-medium text-sky-400 hover:text-sky-300 transition-colors"
-          >
-            Full background →
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {skillCategories.map((cat) => (
-            <div
-              key={cat.id}
-              className="space-y-4 bg-[#111318] p-6 rounded-lg border border-white/10"
+      {/* 2. Selected Works (Asymmetric Dribbble Showcase) */}
+      <section className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 pt-20 lg:pt-36 space-y-12">
+        <Reveal>
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[var(--border-hairline)]">
+            <div className="space-y-2">
+              <h2 className="type-heading text-[var(--ink-primary)]">Selected works</h2>
+              <p className="type-body text-[var(--ink-muted)] max-w-[56ch]">
+                Shipped mobile products and engineering case studies across Android, iOS,
+                and cross-platform teams.
+              </p>
+            </div>
+            <Link
+              href="/projects"
+              className="type-sm font-semibold text-[#4D2DB7] hover:text-[#24125E] transition-colors duration-200 whitespace-nowrap"
             >
-              <h3 className="text-sm font-semibold text-white pb-3 border-b border-white/10 flex items-center justify-between">
-                <span>{cat.name}</span>
-                <span className="text-xs font-mono text-slate-400 font-normal">
-                  {cat.skills.length}
-                </span>
-              </h3>
-              <div className="space-y-2">
-                {cat.skills.map((skill) => (
-                  <SkillCard key={skill.id} skill={skill} />
+              All projects →
+            </Link>
+          </div>
+        </Reveal>
+
+        {leadProject ? (
+          <div className="space-y-10">
+            {/* Lead full-width asymmetric Dribbble showcase */}
+            <Reveal delay={80}>
+              <article className="group bg-white border border-[var(--border-hairline)] hover:border-[#4D2DB7] transition-colors duration-300 grid grid-cols-1 lg:grid-cols-12">
+                <Link
+                  href={`/projects/${leadProject.slug}`}
+                  className="lg:col-span-7 block relative aspect-[4/3] bg-[#160D35] border-b lg:border-b-0 lg:border-r border-[var(--border-hairline)] overflow-hidden"
+                >
+                  {leadProject.coverImageUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={leadProject.coverImageUrl}
+                      alt={leadProject.title}
+                      className="w-full h-full object-cover object-center transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
+                    />
+                  ) : (
+                    <div className="w-full h-full architectural-grid flex flex-col justify-between p-8 text-white">
+                      <span aria-hidden="true" className="w-8 h-1 bg-[#E8B50D] block" />
+                      <span className="font-display font-bold type-heading">
+                        {leadProject.title}
+                      </span>
+                    </div>
+                  )}
+                  <span
+                    aria-hidden="true"
+                    className="absolute bottom-0 left-0 right-0 h-[3px] bg-[#E8B50D] scale-x-0 origin-left transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100"
+                  />
+                </Link>
+
+                <div className="lg:col-span-5 p-7 sm:p-10 flex flex-col justify-between gap-8">
+                  <div className="space-y-5">
+                    <div className="flex items-center justify-between gap-4 type-sm">
+                      <span className="font-semibold text-[#4D2DB7]">
+                        {PLATFORM_LABELS[leadProject.platform]}
+                      </span>
+                      {leadProject.status && (
+                        <span className="text-[var(--ink-muted)]">
+                          {STATUS_LABELS[leadProject.status] || leadProject.status}
+                        </span>
+                      )}
+                    </div>
+
+                    <h3 className="type-heading text-[var(--ink-primary)]">
+                      <Link
+                        href={`/projects/${leadProject.slug}`}
+                        className="hover:text-[#4D2DB7] transition-colors duration-200"
+                      >
+                        {leadProject.title}
+                      </Link>
+                    </h3>
+
+                    <p className="type-body text-[var(--ink-muted)] max-w-[46ch]">
+                      {leadProject.description}
+                    </p>
+
+                    {leadProject.architecture && (
+                      <p className="type-sm text-[var(--ink-primary)] pt-2 border-t border-[var(--border-hairline)]">
+                        {leadProject.architecture}
+                      </p>
+                    )}
+
+                    {leadProject.skills && leadProject.skills.length > 0 && (
+                      <p className="type-sm text-[var(--ink-muted)]">
+                        {leadProject.skills
+                          .slice(0, 5)
+                          .map((s) => s.skill.name)
+                          .join(' / ')}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="pt-5 border-t border-[var(--border-hairline)] flex items-center justify-between gap-4 type-sm">
+                    <span className="text-[var(--ink-muted)] tabular-nums">
+                      {leadProject.downloadsCount > 0
+                        ? `${leadProject.downloadsCount.toLocaleString()} downloads`
+                        : PLATFORM_LABELS[leadProject.platform]}
+                    </span>
+                    <Link
+                      href={`/projects/${leadProject.slug}`}
+                      className="font-semibold text-[#4D2DB7] group-hover:text-[#24125E] transition-colors duration-200"
+                    >
+                      Read case study →
+                    </Link>
+                  </div>
+                </div>
+              </article>
+            </Reveal>
+
+            {/* Supporting 2-column Dribbble showcase grid */}
+            {secondaryProjects.length > 0 && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                {secondaryProjects.map((project, idx) => (
+                  <Reveal key={project.id} delay={idx * 140} className="h-full">
+                    <ProjectCard project={project} />
+                  </Reveal>
                 ))}
               </div>
+            )}
+          </div>
+        ) : (
+          <Reveal>
+            <div className="bg-white border border-[var(--border-hairline)] p-10">
+              <p className="type-body text-[var(--ink-muted)]">
+                Featured projects will appear here once published from the studio admin.
+              </p>
             </div>
-          ))}
-        </div>
+          </Reveal>
+        )}
       </section>
 
-      {/* 4. Work Experience */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        <div className="space-y-1">
-          <h2 className="text-2xl sm:text-3xl font-bold text-white">
-            Work experience
-          </h2>
-          <p className="text-sm text-slate-400">
-            Recent mobile engineering roles and responsibilities.
-          </p>
-        </div>
-
-        <div className="space-y-4">
-          {experiences.map((exp) => (
-            <div
-              key={exp.id}
-              className="bg-[#111318] p-6 rounded-lg border border-white/10 flex flex-col md:flex-row md:items-start justify-between gap-6"
-            >
-              <div className="space-y-2 md:max-w-2xl">
-                <div className="flex flex-wrap items-baseline gap-3">
-                  <h3 className="text-lg font-semibold text-white">{exp.role}</h3>
-                  <span className="text-sm font-mono text-sky-400">{exp.company}</span>
-                </div>
-                <p className="text-sm text-slate-400 leading-relaxed">
-                  {exp.description}
+      {/* 3. Technical Craft (Architectural Hairline Matrix, zero nested card boxes) */}
+      {skillCategories.length > 0 && (
+        <section className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 pt-24 space-y-10">
+          <Reveal>
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[var(--border-hairline)]">
+              <div className="space-y-2">
+                <h2 className="type-heading text-[var(--ink-primary)]">
+                  Kotlin & mobile craft
+                </h2>
+                <p className="type-body text-[var(--ink-muted)] max-w-[56ch]">
+                  Core languages, declarative UI toolkits, and architectural foundations
+                  used in production.
                 </p>
               </div>
-
-              <div className="text-xs font-mono text-slate-400 shrink-0">
-                {new Date(exp.startDate).toLocaleDateString('en-US', {
-                  month: 'short',
-                  year: 'numeric',
-                })}{' '}
-                –{' '}
-                {exp.isCurrent
-                  ? 'Present'
-                  : exp.endDate
-                    ? new Date(exp.endDate).toLocaleDateString('en-US', {
-                        month: 'short',
-                        year: 'numeric',
-                      })
-                    : 'N/A'}
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* 5. Education */}
-      {educations.length > 0 && (
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-          <h2 className="text-2xl sm:text-3xl font-bold text-white">Education</h2>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {educations.map((edu) => (
-              <div
-                key={edu.id}
-                className="bg-[#111318] p-6 rounded-lg border border-white/10 space-y-3"
+              <Link
+                href="/skills"
+                className="type-sm font-semibold text-[#4D2DB7] hover:text-[#24125E] transition-colors duration-200 whitespace-nowrap"
               >
-                <div className="flex justify-between items-start gap-4">
-                  <div className="space-y-1">
-                    <p className="text-sm font-mono text-sky-400">{edu.institution}</p>
-                    <h3 className="text-base font-semibold text-white">
-                      {edu.degree} in {edu.fieldOfStudy}
+                Full background →
+              </Link>
+            </div>
+          </Reveal>
+
+          <Reveal delay={100}>
+            <div className="bg-white border border-[var(--border-hairline)] grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-[var(--border-hairline)]">
+              {skillCategories.map((cat, idx) => (
+                <div
+                  key={cat.id}
+                  className={`p-6 sm:p-7 border-t-[3px] ${
+                    idx === 0 ? 'border-t-[#E8B50D]' : 'border-t-[#4D2DB7]'
+                  }`}
+                >
+                  <div className="flex items-baseline justify-between gap-3 pb-4 border-b border-[var(--border-hairline)]">
+                    <h3 className="font-display font-bold type-body text-[var(--ink-primary)]">
+                      {cat.name}
                     </h3>
-                  </div>
-                  {edu.grade && (
-                    <span className="px-2 py-1 rounded bg-white/5 text-slate-200 border border-white/10 font-mono text-xs shrink-0">
-                      {edu.grade}
+                    <span className="type-sm text-[var(--ink-muted)] tabular-nums">
+                      {cat.skills.length}
                     </span>
-                  )}
+                  </div>
+
+                  <div className="pt-2">
+                    {cat.skills.map((skill) => (
+                      <SkillCard key={skill.id} skill={skill} />
+                    ))}
+                  </div>
                 </div>
+              ))}
+            </div>
+          </Reveal>
+        </section>
+      )}
 
-                <p className="text-xs font-mono text-slate-400">
-                  {new Date(edu.startDate).getFullYear()} –{' '}
-                  {edu.endDate ? new Date(edu.endDate).getFullYear() : 'Present'}
-                  {edu.location && ` · ${edu.location}`}
-                </p>
+      {/* 4. Work Experience (Architectural Hairline Ledger) */}
+      {experiences.length > 0 && (
+        <section className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 pt-24 space-y-10">
+          <Reveal>
+            <div className="space-y-2 pb-6 border-b border-[var(--border-hairline)]">
+              <h2 className="type-heading text-[var(--ink-primary)]">
+                Work experience
+              </h2>
+              <p className="type-body text-[var(--ink-muted)] max-w-[56ch]">
+                Engineering roles focused on mobile architecture, UI craft, and dependable
+                releases.
+              </p>
+            </div>
+          </Reveal>
 
-                {edu.description && (
-                  <p className="text-sm text-slate-400 leading-relaxed">
-                    {edu.description}
-                  </p>
-                )}
-              </div>
+          <div className="bg-white border border-[var(--border-hairline)] divide-y divide-[var(--border-hairline)]">
+            {experiences.map((exp, idx) => (
+              <Reveal key={exp.id} delay={idx * 100}>
+                <article className="p-6 sm:p-8 grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+                  <div className="md:col-span-4 space-y-1.5">
+                    <p className="type-sm font-semibold text-[#4D2DB7]">{exp.company}</p>
+                    <p className="type-sm text-[var(--ink-muted)] tabular-nums">
+                      {formatMonthYear(exp.startDate)} to{' '}
+                      {exp.isCurrent
+                        ? 'Present'
+                        : exp.endDate
+                          ? formatMonthYear(exp.endDate)
+                          : 'N/A'}
+                    </p>
+                    {exp.location && (
+                      <p className="type-sm text-[var(--ink-muted)]">{exp.location}</p>
+                    )}
+                  </div>
+
+                  <div className="md:col-span-8 space-y-2.5">
+                    <h3 className="font-display font-bold type-body text-[var(--ink-primary)]">
+                      {exp.role}
+                    </h3>
+                    <p className="type-body text-[var(--ink-muted)] max-w-[62ch]">
+                      {exp.description}
+                    </p>
+                  </div>
+                </article>
+              </Reveal>
             ))}
           </div>
         </section>
       )}
 
-      {/* 6. Contact Section */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="rounded-lg p-8 bg-[#111318] border border-white/10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="space-y-2">
-            <h2 className="text-2xl font-bold text-white">
-              Need a mobile engineer for your team?
-            </h2>
-            <p className="text-slate-400 text-sm max-w-xl leading-relaxed">
-              Reach out to talk about iOS, Android, or Flutter development, app architecture, or full-time roles.
-            </p>
+      {/* 5. Education */}
+      {educations.length > 0 && (
+        <section className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 pt-24 space-y-10">
+          <Reveal>
+            <div className="pb-6 border-b border-[var(--border-hairline)]">
+              <h2 className="type-heading text-[var(--ink-primary)]">Education</h2>
+            </div>
+          </Reveal>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-px bg-[var(--border-hairline)] border border-[var(--border-hairline)]">
+            {educations.map((edu, idx) => (
+              <Reveal key={edu.id} delay={idx * 100} className="bg-white h-full">
+                <article className="p-6 sm:p-8 space-y-3 h-full">
+                  <div className="flex items-baseline justify-between gap-4">
+                    <p className="type-sm font-semibold text-[#4D2DB7]">
+                      {edu.institution}
+                    </p>
+                    {edu.grade && (
+                      <span className="type-sm font-medium text-[var(--ink-primary)] tabular-nums shrink-0">
+                        {edu.grade}
+                      </span>
+                    )}
+                  </div>
+
+                  <h3 className="font-display font-bold type-body text-[var(--ink-primary)]">
+                    {edu.degree} in {edu.fieldOfStudy}
+                  </h3>
+
+                  <p className="type-sm text-[var(--ink-muted)] tabular-nums">
+                    {new Date(edu.startDate).getFullYear()} to{' '}
+                    {edu.endDate ? new Date(edu.endDate).getFullYear() : 'Present'}
+                    {edu.location ? `, ${edu.location}` : ''}
+                  </p>
+
+                  {edu.description && (
+                    <p className="type-body text-[var(--ink-muted)] max-w-[58ch] pt-1">
+                      {edu.description}
+                    </p>
+                  )}
+                </article>
+              </Reveal>
+            ))}
           </div>
-          <Link
-            href="/contact"
-            className="px-6 py-3 bg-white hover:bg-slate-200 text-[#0a0b0d] font-medium rounded-md transition-colors shrink-0 text-sm self-start lg:self-auto"
-          >
-            Contact me
-          </Link>
-        </div>
+        </section>
+      )}
+
+      {/* 6. Closing Architectural CTA Band */}
+      <section className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 pt-24">
+        <Reveal>
+          <div className="bg-[#130B2E] text-white border-l-[4px] border-l-[#E8B50D] p-8 sm:p-12 lg:p-14 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+            <div className="space-y-3 max-w-[54ch]">
+              <h2 className="type-heading text-white">
+                Ship reliable mobile software with a Kotlin specialist
+              </h2>
+              <p className="type-body text-white/80">
+                Available for senior Android roles, Jetpack Compose systems, and focused
+                mobile architecture work.
+              </p>
+            </div>
+
+            <Link
+              href="/contact"
+              className="inline-flex items-center gap-3 px-7 py-4 bg-[#E8B50D] hover:bg-[#F3C42B] text-[#120F1D] font-semibold type-body transition-colors duration-200 shrink-0 self-start lg:self-auto"
+            >
+              <span>Start a conversation</span>
+              <span aria-hidden="true">→</span>
+            </Link>
+          </div>
+        </Reveal>
       </section>
     </div>
   );

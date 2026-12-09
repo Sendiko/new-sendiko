@@ -1,63 +1,86 @@
 import Link from 'next/link';
 import prisma from '@/lib/prisma';
+import { safeQuery } from '@/lib/safe-prisma';
 
 export default async function Footer() {
-  const profile = await prisma.profile.findFirst();
+  const profile = await safeQuery(() => prisma.profile.findFirst(), null);
+  const displayName = profile?.name || 'Rizky Sendiko';
+  const email = profile?.email || 'contact@sendiko.dev';
 
   return (
-    <footer className="bg-[#0a0b0d] text-white pt-16 pb-12 border-t border-white/10 mt-auto">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 pb-12 border-b border-white/10">
-          <div className="md:col-span-2 space-y-4">
-            <div className="font-semibold text-base tracking-tight text-white">
-              {profile?.name || 'Rizky Sendiko'}
+    <footer className="bg-[#130B2E] text-white mt-auto">
+      {/* Sharp chromatic top structural rule */}
+      <div className="grid grid-cols-12 h-1" aria-hidden="true">
+        <div className="col-span-9 bg-[#4D2DB7]" />
+        <div className="col-span-3 bg-[#E8B50D]" />
+      </div>
+
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 pt-16 pb-12">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-14 border-b border-white/15">
+          <div className="md:col-span-6 space-y-4">
+            <div className="flex items-center gap-3">
+              <span aria-hidden="true" className="w-3 h-3 bg-[#E8B50D] block" />
+              <span className="font-display font-bold tracking-[-0.03em] text-[1.25rem] text-white">
+                {displayName}
+              </span>
             </div>
-            <p className="text-slate-400 text-sm max-w-md leading-relaxed">
+
+            <p className="type-body text-white/75 max-w-[50ch]">
               {profile?.bio ||
-                'Mobile software engineer building iOS, Android, and Flutter apps with SwiftUI, Jetpack Compose, and clean architecture.'}
+                'The Kotlin Specialist crafting native Android, Jetpack Compose, and multiplatform mobile software engineered for clarity and speed.'}
             </p>
-            <p className="text-sm font-mono text-slate-300">
+
+            <p className="type-sm text-[#E8B50D] font-medium pt-1">
               {profile?.availableForHire !== false
-                ? 'Status: Available for mobile engineering roles'
-                : 'Status: Not currently looking for new roles'}
+                ? 'Available for mobile engineering roles and architecture consulting.'
+                : 'Currently focused on active engagements.'}
             </p>
           </div>
 
-          <div className="space-y-3">
-            <h4 className="text-sm font-medium text-white">Pages</h4>
-            <ul className="space-y-2 text-sm">
+          <div className="md:col-span-3 space-y-4">
+            <h3 className="font-display font-semibold type-body text-white">Navigation</h3>
+            <ul className="space-y-2.5 type-sm text-white/75">
               <li>
-                <Link href="/" className="text-slate-400 hover:text-white transition-colors">
+                <Link href="/" className="hover:text-[#E8B50D] transition-colors duration-200">
                   Home
                 </Link>
               </li>
               <li>
-                <Link href="/projects" className="text-slate-400 hover:text-white transition-colors">
+                <Link
+                  href="/projects"
+                  className="hover:text-[#E8B50D] transition-colors duration-200"
+                >
                   Projects
                 </Link>
               </li>
               <li>
-                <Link href="/skills" className="text-slate-400 hover:text-white transition-colors">
-                  Skills & Experience
+                <Link
+                  href="/skills"
+                  className="hover:text-[#E8B50D] transition-colors duration-200"
+                >
+                  Skills & experience
                 </Link>
               </li>
               <li>
-                <Link href="/contact" className="text-slate-400 hover:text-white transition-colors">
+                <Link
+                  href="/contact"
+                  className="hover:text-[#E8B50D] transition-colors duration-200"
+                >
                   Contact
                 </Link>
               </li>
             </ul>
           </div>
 
-          <div className="space-y-3">
-            <h4 className="text-sm font-medium text-white">Links</h4>
-            <div className="flex flex-col space-y-2 text-sm text-slate-400">
+          <div className="md:col-span-3 space-y-4">
+            <h3 className="font-display font-semibold type-body text-white">Connect</h3>
+            <div className="flex flex-col space-y-2.5 type-sm text-white/75">
               {profile?.githubUrl && (
                 <a
                   href={profile.githubUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="hover:text-white transition-colors"
+                  className="hover:text-[#E8B50D] transition-colors duration-200"
                 >
                   GitHub
                 </a>
@@ -67,7 +90,7 @@ export default async function Footer() {
                   href={profile.linkedinUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="hover:text-white transition-colors"
+                  className="hover:text-[#E8B50D] transition-colors duration-200"
                 >
                   LinkedIn
                 </a>
@@ -77,24 +100,26 @@ export default async function Footer() {
                   href={profile.twitterUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="hover:text-white transition-colors"
+                  className="hover:text-[#E8B50D] transition-colors duration-200"
                 >
                   X / Twitter
                 </a>
               )}
               <a
-                href={`mailto:${profile?.email || 'contact@sendiko.dev'}`}
-                className="text-sky-400 hover:text-sky-300 transition-colors font-mono text-xs pt-1"
+                href={`mailto:${email}`}
+                className="text-white hover:text-[#E8B50D] transition-colors duration-200 font-medium pt-1"
               >
-                {profile?.email || 'contact@sendiko.dev'}
+                {email}
               </a>
             </div>
           </div>
         </div>
 
-        <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between text-xs text-slate-500 gap-4">
-          <p>© {new Date().getFullYear()} {profile?.name || 'Rizky Sendiko'}</p>
-          <p className="font-mono">Built with Next.js & Prisma</p>
+        <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 type-sm text-white/60">
+          <p className="tabular-nums">
+            © {new Date().getFullYear()} {displayName}. The Kotlin Specialist.
+          </p>
+          <p>{profile?.location || 'Bandung, Indonesia'}</p>
         </div>
       </div>
     </footer>

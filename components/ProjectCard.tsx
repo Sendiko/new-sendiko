@@ -7,21 +7,23 @@ interface SkillItem {
   };
 }
 
+export interface ProjectCardData {
+  id: string;
+  slug: string;
+  title: string;
+  tagline: string;
+  description: string;
+  platform: 'IOS' | 'ANDROID' | 'CROSS_PLATFORM';
+  status?: string | null;
+  coverImageUrl?: string | null;
+  architecture?: string | null;
+  downloadsCount?: number;
+  rating?: number;
+  skills?: SkillItem[];
+}
+
 interface ProjectCardProps {
-  project: {
-    id: string;
-    slug: string;
-    title: string;
-    tagline: string;
-    description: string;
-    platform: 'IOS' | 'ANDROID' | 'CROSS_PLATFORM';
-    status?: string | null;
-    coverImageUrl?: string | null;
-    architecture?: string | null;
-    downloadsCount?: number;
-    rating?: number;
-    skills?: SkillItem[];
-  };
+  project: ProjectCardData;
 }
 
 const PLATFORM_LABELS: Record<'IOS' | 'ANDROID' | 'CROSS_PLATFORM', string> = {
@@ -39,84 +41,79 @@ const STATUS_LABELS: Record<string, string> = {
 
 export default function ProjectCard({ project }: ProjectCardProps) {
   const platformLabel = PLATFORM_LABELS[project.platform];
-  const statusLabel = project.status ? STATUS_LABELS[project.status] || project.status : platformLabel;
+  const statusLabel = project.status
+    ? STATUS_LABELS[project.status] || project.status
+    : null;
+  const skillNames = project.skills?.slice(0, 4).map((s) => s.skill.name) || [];
 
   return (
-    <article className="bg-[#111318] rounded-lg border border-white/10 hover:border-white/25 transition-colors flex flex-col h-full overflow-hidden">
-      <Link href={`/projects/${project.slug}`} className="block relative h-48 bg-[#0a0b0d] border-b border-white/10 overflow-hidden">
+    <article className="group bg-white border border-[var(--border-hairline)] hover:border-[#4D2DB7] transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] flex flex-col h-full">
+      {/* Sharp 4:3 Dribbble showcase frame */}
+      <Link
+        href={`/projects/${project.slug}`}
+        className="block relative aspect-[4/3] bg-[#160D35] border-b border-[var(--border-hairline)] overflow-hidden"
+      >
         {project.coverImageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={project.coverImageUrl}
             alt={project.title}
-            className="w-full h-full object-cover object-top"
+            className="w-full h-full object-cover object-center transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-slate-500 font-mono text-xs bg-[#111318]">
-            No preview image
+          <div className="w-full h-full architectural-grid flex flex-col justify-between p-6 text-white">
+            <span aria-hidden="true" className="w-6 h-1 bg-[#E8B50D] block" />
+            <span className="font-display font-bold type-heading text-white/90">
+              {project.title}
+            </span>
           </div>
         )}
+        <span
+          aria-hidden="true"
+          className="absolute bottom-0 left-0 right-0 h-[3px] bg-[#E8B50D] scale-x-0 origin-left transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100"
+        />
       </Link>
 
-      <div className="p-6 flex-1 flex flex-col justify-between gap-6">
+      <div className="p-6 sm:p-7 flex-1 flex flex-col justify-between gap-6">
         <div className="space-y-3">
-          <div className="flex items-center justify-between gap-2 text-xs font-mono text-slate-400">
-            <span className="px-2 py-1 rounded bg-white/5 text-slate-200 border border-white/10">
-              {platformLabel}
-            </span>
-            <span>{statusLabel}</span>
+          <div className="flex items-center justify-between gap-4 type-sm text-[var(--ink-muted)]">
+            <span className="font-medium text-[#4D2DB7]">{platformLabel}</span>
+            {statusLabel && <span>{statusLabel}</span>}
           </div>
 
-          <h3 className="text-lg font-semibold text-white leading-snug">
-            <Link href={`/projects/${project.slug}`} className="hover:text-sky-400 transition-colors">
+          <h3 className="font-display font-bold type-body text-[var(--ink-primary)]">
+            <Link
+              href={`/projects/${project.slug}`}
+              className="hover:text-[#4D2DB7] transition-colors duration-200"
+            >
               {project.title}
             </Link>
           </h3>
 
-          <p className="text-sm text-slate-400 line-clamp-3 leading-relaxed">
+          <p className="type-sm text-[var(--ink-muted)] line-clamp-3">
             {project.description}
           </p>
 
-          {project.architecture && (
-            <p className="text-xs font-mono text-slate-400 pt-1">
-              {project.architecture}
+          {skillNames.length > 0 && (
+            <p className="type-sm text-[var(--ink-primary)]/80 pt-1">
+              {skillNames.join(' / ')}
             </p>
           )}
         </div>
 
-        <div className="space-y-4">
-          {project.skills && project.skills.length > 0 && (
-            <div className="flex flex-wrap gap-2">
-              {project.skills.slice(0, 4).map((s) => (
-                <span
-                  key={s.skill.id}
-                  className="px-2 py-1 rounded bg-white/5 text-slate-300 font-mono text-xs border border-white/10"
-                >
-                  {s.skill.name}
-                </span>
-              ))}
-              {project.skills.length > 4 && (
-                <span className="px-2 py-1 rounded text-slate-500 font-mono text-xs">
-                  +{project.skills.length - 4}
-                </span>
-              )}
-            </div>
-          )}
+        <div className="pt-4 border-t border-[var(--border-hairline)] flex items-center justify-between gap-4 type-sm">
+          <span className="text-[var(--ink-muted)] tabular-nums">
+            {project.downloadsCount && project.downloadsCount > 0
+              ? `${project.downloadsCount.toLocaleString()} downloads`
+              : project.architecture || platformLabel}
+          </span>
 
-          <div className="pt-4 border-t border-white/10 flex items-center justify-between text-xs font-mono">
-            <span className="text-slate-400">
-              {project.downloadsCount && project.downloadsCount > 0
-                ? `${project.downloadsCount.toLocaleString()} downloads`
-                : platformLabel}
-            </span>
-
-            <Link
-              href={`/projects/${project.slug}`}
-              className="text-sky-400 hover:text-sky-300 font-medium transition-colors"
-            >
-              Read case study →
-            </Link>
-          </div>
+          <Link
+            href={`/projects/${project.slug}`}
+            className="font-semibold text-[#4D2DB7] group-hover:text-[#24125E] transition-colors duration-200 whitespace-nowrap"
+          >
+            View case study →
+          </Link>
         </div>
       </div>
     </article>

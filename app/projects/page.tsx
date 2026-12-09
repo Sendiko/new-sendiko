@@ -1,106 +1,125 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import ProjectCard from '@/components/ProjectCard';
+import ProjectCard, { type ProjectCardData } from '@/components/ProjectCard';
+import Reveal from '@/components/Reveal';
 
-interface ProjectItem {
-  id: string;
-  slug: string;
-  title: string;
-  tagline: string;
-  description: string;
-  platform: 'IOS' | 'ANDROID' | 'CROSS_PLATFORM';
-  status?: string | null;
-  coverImageUrl?: string | null;
-  architecture?: string | null;
-  downloadsCount?: number;
-  rating?: number;
-  skills?: { skill: { id: string; name: string } }[];
-}
+const FILTERS = [
+  { label: 'All', value: 'ALL' },
+  { label: 'Android', value: 'ANDROID' },
+  { label: 'iOS', value: 'IOS' },
+  { label: 'Cross-Platform', value: 'CROSS_PLATFORM' },
+] as const;
+
+type FilterValue = (typeof FILTERS)[number]['value'];
 
 export default function ProjectsPage() {
-  const [projects, setProjects] = useState<ProjectItem[]>([]);
-  const [activeFilter, setActiveFilter] = useState<'ALL' | 'IOS' | 'ANDROID' | 'CROSS_PLATFORM'>('ALL');
+  const [projects, setProjects] = useState<ProjectCardData[]>([]);
+  const [activeFilter, setActiveFilter] = useState<FilterValue>('ALL');
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let cancelled = false;
+
     async function fetchProjects() {
       setLoading(true);
       try {
-        const url = activeFilter === 'ALL' ? '/api/projects' : `/api/projects?platform=${activeFilter}`;
+        const url =
+          activeFilter === 'ALL'
+            ? '/api/projects'
+            : `/api/projects?platform=${activeFilter}`;
         const res = await fetch(url);
         const json = await res.json();
-        setProjects(json.data || []);
+        if (!cancelled) {
+          setProjects(json.data || []);
+        }
       } catch (err) {
         console.error('Failed to fetch projects:', err);
       } finally {
-        setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
     }
 
     fetchProjects();
+    return () => {
+      cancelled = true;
+    };
   }, [activeFilter]);
 
-  const filters = [
-    { label: 'All', value: 'ALL' },
-    { label: 'iOS', value: 'IOS' },
-    { label: 'Android', value: 'ANDROID' },
-    { label: 'Cross-Platform', value: 'CROSS_PLATFORM' },
-  ];
-
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-12">
-      {/* Header */}
-      <div className="space-y-3 max-w-2xl">
-        <h1 className="text-3xl sm:text-4xl font-bold text-white tracking-tight">
-          Mobile Apps & Case Studies
-        </h1>
-        <p className="text-slate-400 text-base leading-relaxed">
-          Apps I&apos;ve built for iOS, Android, and cross-platform teams, with notes on architecture, features, and trade-offs.
-        </p>
+    <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-14 sm:py-20 space-y-12">
+      {/* Direct content-first architectural header */}
+      <div className="space-y-6 pb-8 border-b border-[var(--border-hairline)]">
+        <div className="space-y-3 max-w-[62ch] hero-reveal">
+          <h1 className="font-display font-bold tracking-[-0.04em] leading-[1.02] text-[clamp(2.25rem,4.6vw,3.75rem)] text-[var(--ink-primary)]">
+            Selected works & apps
+          </h1>
+          <p className="type-body text-[var(--ink-muted)]">
+            Production Android, Kotlin, iOS, and cross-platform software with architecture
+            notes and visual showcases.
+          </p>
+        </div>
+
+        {/* Connected sharp-edged segmented tab control */}
+        <div
+          role="tablist"
+          aria-label="Filter projects by platform"
+          className="inline-flex flex-wrap border border-[var(--border-hairline)] bg-white divide-x divide-[var(--border-hairline)] hero-reveal"
+          style={{ animationDelay: '120ms' }}
+        >
+          {FILTERS.map((f) => {
+            const isSelected = activeFilter === f.value;
+            return (
+              <button
+                key={f.value}
+                role="tab"
+                type="button"
+                aria-selected={isSelected}
+                onClick={() => setActiveFilter(f.value)}
+                className={`px-5 py-2.5 type-sm font-medium transition-colors duration-200 cursor-pointer ${
+                  isSelected
+                    ? 'bg-[#4D2DB7] text-white'
+                    : 'bg-white text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-surface-muted)]'
+                }`}
+              >
+                {f.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      {/* Filter Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-white/10 pb-4">
-        {filters.map((f) => (
-          <button
-            key={f.value}
-            onClick={() => setActiveFilter(f.value as typeof activeFilter)}
-            className={`px-4 py-2 rounded-md text-sm font-medium transition-colors cursor-pointer ${
-              activeFilter === f.value
-                ? 'bg-white text-[#0a0b0d]'
-                : 'bg-[#111318] text-slate-300 border border-white/10 hover:text-white hover:border-white/25'
-            }`}
-          >
-            {f.label}
-          </button>
-        ))}
-      </div>
-
-      {/* Projects Grid */}
+      {/* Projects 2-column Dribbble showcase grid */}
       {loading ? (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {[1, 2, 3].map((n) => (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          {[1, 2, 3, 4].map((n) => (
             <div
               key={n}
-              className="bg-[#111318] rounded-lg border border-white/10 p-6 h-80 space-y-4"
+              className="bg-white border border-[var(--border-hairline)]"
             >
-              <div className="h-40 bg-white/5 rounded" />
-              <div className="h-5 bg-white/5 rounded w-3/4" />
-              <div className="h-4 bg-white/5 rounded w-full" />
+              <div className="aspect-[4/3] bg-[var(--bg-surface-muted)]" />
+              <div className="p-7 space-y-3">
+                <div className="h-4 bg-[var(--bg-surface-muted)] w-1/4" />
+                <div className="h-5 bg-[var(--bg-surface-muted)] w-2/3" />
+                <div className="h-4 bg-[var(--bg-surface-muted)] w-full" />
+              </div>
             </div>
           ))}
         </div>
       ) : projects.length === 0 ? (
-        <div className="py-16 px-6 bg-[#111318] rounded-lg border border-white/10">
-          <p className="text-slate-400 text-sm">
-            No projects found for this platform filter.
+        <div className="py-16 px-8 bg-white border border-[var(--border-hairline)] border-l-[3px] border-l-[#E8B50D]">
+          <p className="type-body text-[var(--ink-muted)]">
+            No projects published for this platform filter yet.
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {projects.map((project) => (
-            <ProjectCard key={project.id} project={project} />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          {projects.map((project, idx) => (
+            <Reveal key={project.id} delay={(idx % 2) * 120} className="h-full">
+              <ProjectCard project={project} />
+            </Reveal>
           ))}
         </div>
       )}

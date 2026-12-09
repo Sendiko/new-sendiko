@@ -1,46 +1,182 @@
 @import "tailwindcss";
 
 :root {
-  --background: #0a0b0d;
-  --foreground: #f4f5f7;
-  --surface: #111318;
-  --surface-elevated: #181b22;
-  --border: rgba(255, 255, 255, 0.1);
-  --muted: #94a3b8;
-  --accent: #38bdf8;
+  --bg-canvas: #f7f6fb;
+  --bg-surface: #ffffff;
+  --bg-surface-muted: #efedf7;
+  --ink-primary: #120f1d;
+  --ink-muted: #4e4a60;
+  --border-hairline: #dbd7e8;
+  --border-strong: #120f1d;
+  --brand-purple: #4d2db7;
+  --brand-purple-deep: #24125e;
+  --brand-purple-dark: #130b2e;
+  --brand-yellow: #e8b50d;
+  --brand-yellow-hover: #f3c42b;
+
+  /* Strict 3-size body scale (hero H1 and navbar wordmark exempt) */
+  --text-heading: clamp(1.625rem, 2.4vw, 2rem);
+  --text-body: 1rem;
+  --text-sm: 0.875rem;
+
+  /* Motion curves */
+  --ease-architectural: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @theme {
-  --color-surface-bg: #0a0b0d;
-  --color-surface-card: #111318;
-  --color-border-subtle: rgba(255, 255, 255, 0.1);
-  --color-muted-text: #94a3b8;
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-surface-muted: var(--bg-surface-muted);
+  --color-ink: var(--ink-primary);
+  --color-ink-muted: var(--ink-muted);
+  --color-hairline: var(--border-hairline);
+  --color-brand-purple: var(--brand-purple);
+  --color-brand-purple-deep: var(--brand-purple-deep);
+  --color-brand-purple-dark: var(--brand-purple-dark);
+  --color-brand-yellow: var(--brand-yellow);
 
-  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
-  --font-mono: var(--font-mono), ui-monospace, monospace;
+  --font-display: var(--font-space-grotesk), system-ui, sans-serif;
+  --font-sans: var(--font-plus-jakarta), system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background-color: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-plus-jakarta), system-ui, sans-serif;
+  font-size: var(--text-body);
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
+/* Typography utilities locked to 3 body sizes */
+.type-heading {
+  font-family: var(--font-space-grotesk), system-ui, sans-serif;
+  font-size: var(--text-heading);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  font-weight: 700;
+}
+
+.type-body {
+  font-size: var(--text-body);
+  line-height: 1.65;
+}
+
+.type-sm {
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Architectural chromatic hero grid overlay */
+.architectural-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 72px 72px;
+}
+
+/* Immediate above-the-fold slow architectural reveal (never stuck at opacity 0) */
+@keyframes heroSlowReveal {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes heroLineReveal {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+.hero-reveal {
+  animation: heroSlowReveal 900ms var(--ease-architectural) both;
+}
+
+.hero-line-reveal {
+  transform-origin: left center;
+  animation: heroLineReveal 1050ms var(--ease-architectural) both;
+}
+
+/* Scroll-triggered slow reveal blocks */
+.reveal-block {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0);
+  transition-property: opacity, transform;
+  transition-duration: 900ms;
+  transition-timing-function: var(--ease-architectural);
+  will-change: opacity, transform;
+}
+
+.reveal-block[data-visible="true"] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.reveal-line {
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition-property: transform;
+  transition-duration: 1000ms;
+  transition-timing-function: var(--ease-architectural);
+}
+
+.reveal-line[data-visible="true"] {
+  transform: scaleX(1);
+}
+
+/* Respect reduced motion preferences strictly */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .hero-reveal,
+  .hero-line-reveal {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .reveal-block,
+  .reveal-line {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Sharp-edged architectural scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #0a0b0d;
+  background: var(--bg-canvas);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #232730;
-  border-radius: 4px;
+  background: #c5bfd9;
+  border-radius: 0;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #333947;
+  background: var(--brand-purple);
 }
