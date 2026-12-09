@@ -58,72 +58,82 @@ export default function AdminMessagesPage() {
   };
 
   return (
-    <div className="space-y-6 max-w-5xl">
-      <div className="space-y-1">
-        <h2 className="text-2xl font-bold text-white">Messages</h2>
-        <p className="text-sm text-slate-400">
-          Submissions sent from your portfolio contact form.
+    <div className="space-y-8 max-w-5xl hero-reveal">
+      <div className="pb-6 border-b border-[var(--border-hairline)] space-y-1.5">
+        <h1 className="type-heading text-[var(--ink-primary)]">Messages</h1>
+        <p className="type-body text-[var(--ink-muted)]">
+          Inquiries sent through your portfolio contact form.
         </p>
       </div>
 
       {loading ? (
-        <div className="p-8 text-sm font-mono text-slate-400">Loading messages...</div>
+        <div className="bg-white border border-[var(--border-hairline)] p-8 type-sm text-[var(--ink-muted)]">
+          Loading messages...
+        </div>
       ) : messages.length === 0 ? (
-        <div className="bg-[#111318] p-8 rounded-lg border border-white/10 text-sm text-slate-400">
+        <div className="bg-white border border-[var(--border-hairline)] border-l-[3px] border-l-[#E8B50D] p-8 type-body text-[var(--ink-muted)]">
           No messages received yet.
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="bg-white border border-[var(--border-hairline)] divide-y divide-[var(--border-hairline)]">
           {messages.map((msg) => (
-            <div
+            <article
               key={msg.id}
-              className={`p-6 rounded-lg border space-y-4 ${
+              className={`p-6 sm:p-8 space-y-4 border-l-[3px] ${
                 msg.status === 'UNREAD'
-                  ? 'bg-[#111318] border-sky-400/40'
-                  : 'bg-[#111318]/60 border-white/10'
+                  ? 'border-l-[#E8B50D] bg-white'
+                  : 'border-l-transparent bg-[var(--bg-canvas)]/45'
               }`}
             >
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/10 pb-3">
-                <div className="flex flex-wrap items-baseline gap-3">
-                  <span className="font-semibold text-white text-base">{msg.senderName}</span>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[var(--border-hairline)]">
+                <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                  <span className="font-display font-bold type-body text-[var(--ink-primary)]">
+                    {msg.senderName}
+                  </span>
                   <a
                     href={`mailto:${msg.senderEmail}`}
-                    className="text-xs font-mono text-sky-400 hover:underline"
+                    className="type-sm font-medium text-[#4D2DB7] hover:text-[#24125E] transition-colors duration-200"
                   >
                     {msg.senderEmail}
                   </a>
                 </div>
 
-                <div className="flex items-center gap-2 font-mono text-xs">
-                  <span className="text-slate-500">
+                <div className="flex flex-wrap items-center gap-4 type-sm">
+                  <span className="text-[var(--ink-muted)] tabular-nums">
                     {new Date(msg.createdAt).toLocaleString()}
                   </span>
+
                   <button
+                    type="button"
                     onClick={() => toggleStatus(msg.id, msg.status)}
-                    className={`px-2 py-1 rounded border cursor-pointer ${
+                    className={`px-3 py-1 border font-medium cursor-pointer transition-colors duration-200 ${
                       msg.status === 'UNREAD'
-                        ? 'bg-emerald-950/60 text-emerald-300 border-emerald-500/30'
-                        : 'bg-[#0a0b0d] text-slate-400 border-white/10'
+                        ? 'bg-[#FFF9E3] text-[#120F1D] border-[#E8B50D]'
+                        : 'bg-white text-[var(--ink-muted)] border-[var(--border-hairline)] hover:border-[#4D2DB7] hover:text-[var(--ink-primary)]'
                     }`}
                   >
                     {msg.status === 'UNREAD' ? 'Unread' : 'Read'}
                   </button>
+
                   <button
+                    type="button"
                     onClick={() => handleDelete(msg.id)}
-                    className="px-2 py-1 bg-rose-950/50 text-rose-300 rounded hover:bg-rose-900/70 cursor-pointer"
+                    className="font-medium text-rose-700 hover:text-rose-900 transition-colors duration-200 cursor-pointer"
                   >
                     Delete
                   </button>
                 </div>
               </div>
 
-              <div className="space-y-1">
-                <h3 className="font-medium text-white text-sm">{msg.subject}</h3>
-                <p className="text-sm text-slate-300 leading-relaxed whitespace-pre-line">
+              <div className="space-y-2 max-w-[64ch]">
+                <h2 className="font-semibold type-body text-[var(--ink-primary)]">
+                  {msg.subject}
+                </h2>
+                <p className="type-body text-[var(--ink-muted)] whitespace-pre-line">
                   {msg.message}
                 </p>
               </div>
-            </div>
+            </article>
           ))}
         </div>
       )}

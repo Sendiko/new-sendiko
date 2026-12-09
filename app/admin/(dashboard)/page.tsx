@@ -1,128 +1,185 @@
 import Link from 'next/link';
 import prisma from '@/lib/prisma';
+import { safeQuery } from '@/lib/safe-prisma';
 
 export const revalidate = 0;
 
 export default async function AdminDashboardOverview() {
-  const projectsCount = await prisma.project.count();
-  const skillsCount = await prisma.skill.count();
-  const experiencesCount = await prisma.workExperience.count();
-  const educationCount = await prisma.education.count();
-  const messagesCount = await prisma.contactMessage.count();
-  const unreadMessagesCount = await prisma.contactMessage.count({
-    where: { status: 'UNREAD' },
-  });
-
-  const recentMessages = await prisma.contactMessage.findMany({
-    take: 3,
-    orderBy: { createdAt: 'desc' },
-  });
+  const [
+    projectsCount,
+    skillsCount,
+    experiencesCount,
+    educationCount,
+    messagesCount,
+    unreadMessagesCount,
+    recentMessages,
+  ] = await Promise.all([
+    safeQuery(() => prisma.project.count(), 0),
+    safeQuery(() => prisma.skill.count(), 0),
+    safeQuery(() => prisma.workExperience.count(), 0),
+    safeQuery(() => prisma.education.count(), 0),
+    safeQuery(() => prisma.contactMessage.count(), 0),
+    safeQuery(
+      () => prisma.contactMessage.count({ where: { status: 'UNREAD' } }),
+      0
+    ),
+    safeQuery(
+      () =>
+        prisma.contactMessage.findMany({
+          take: 3,
+          orderBy: { createdAt: 'desc' },
+        }),
+      []
+    ),
+  ]);
 
   const summaryItems = [
-    { label: 'Projects', count: projectsCount, href: '/admin/projects', note: 'Edit case studies' },
-    { label: 'Skills', count: skillsCount, href: '/admin/skills', note: 'Edit stack & years' },
-    { label: 'Experience', count: experiencesCount, href: '/admin/experiences', note: 'Edit work history' },
+    {
+      label: 'Projects',
+      count: projectsCount,
+      href: '/admin/projects',
+      note: 'Manage case studies',
+      highlight: true,
+    },
+    {
+      label: 'Skills',
+      count: skillsCount,
+      href: '/admin/skills',
+      note: 'Stack and experience',
+      highlight: false,
+    },
+    {
+      label: 'Experience',
+      count: experiencesCount,
+      href: '/admin/experiences',
+      note: 'Career ledger',
+      highlight: false,
+    },
     {
       label: 'Messages',
       count: messagesCount,
       href: '/admin/messages',
       note: `${unreadMessagesCount} unread`,
+      highlight: unreadMessagesCount > 0,
+    },
+  ];
+
+  const shortcuts = [
+    { label: 'New project', href: '/admin/projects', detail: 'Add a Dribbble showcase' },
+    { label: 'Edit profile', href: '/admin/profile', detail: 'Portrait, bio, and links' },
+    { label: 'Manage skills', href: '/admin/skills', detail: 'Kotlin and mobile stack' },
+    {
+      label: `Education (${educationCount})`,
+      href: '/admin/education',
+      detail: 'Academic records',
     },
   ];
 
   return (
-    <div className="max-w-6xl space-y-8">
-      <div className="space-y-1">
-        <h2 className="text-2xl font-bold text-white">Portfolio CMS</h2>
-        <p className="text-sm text-slate-400">
-          Update your profile, projects, skills, work history, and contact messages.
+    <div className="max-w-6xl space-y-10 hero-reveal">
+      <div className="pb-6 border-b border-[var(--border-hairline)] space-y-1.5">
+        <h1 className="type-heading text-[var(--ink-primary)]">Portfolio overview</h1>
+        <p className="type-body text-[var(--ink-muted)] max-w-[60ch]">
+          Manage projects, portrait media, technical skills, career history, and incoming
+          inquiries.
         </p>
       </div>
 
-      {/* Summary Counts */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* Sharp hairline KPI matrix */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-[var(--border-hairline)] border border-[var(--border-hairline)]">
         {summaryItems.map((item) => (
           <Link
             key={item.href}
             href={item.href}
-            className="bg-[#111318] p-6 rounded-lg border border-white/10 hover:border-white/25 transition-colors space-y-2"
+            className={`group bg-white p-6 sm:p-7 border-t-[3px] transition-colors duration-200 hover:bg-[#F3F0FC]/60 space-y-2 ${
+              item.highlight ? 'border-t-[#E8B50D]' : 'border-t-[#4D2DB7]'
+            }`}
           >
-            <p className="text-sm text-slate-400">{item.label}</p>
-            <p className="text-3xl font-bold font-mono text-white">{item.count}</p>
-            <p className="text-xs font-mono text-slate-400">{item.note}</p>
+            <p className="type-sm font-medium text-[var(--ink-muted)]">{item.label}</p>
+            <p className="font-display font-bold text-[2.25rem] leading-none tracking-[-0.03em] text-[var(--ink-primary)] tabular-nums">
+              {item.count}
+            </p>
+            <p className="type-sm text-[#4D2DB7] font-medium pt-1 group-hover:text-[#24125E] transition-colors duration-200">
+              {item.note} →
+            </p>
           </Link>
         ))}
       </div>
 
-      {/* Shortcuts & Recent Messages */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-5 bg-[#111318] p-6 rounded-lg border border-white/10 space-y-4">
-          <h3 className="font-semibold text-white text-base border-b border-white/10 pb-3">
-            Quick actions
-          </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-            <Link
-              href="/admin/projects"
-              className="p-3 rounded-md bg-[#0a0b0d] border border-white/10 hover:border-white/25 text-slate-200 hover:text-white transition-colors"
-            >
-              + New project
-            </Link>
-            <Link
-              href="/admin/profile"
-              className="p-3 rounded-md bg-[#0a0b0d] border border-white/10 hover:border-white/25 text-slate-200 hover:text-white transition-colors"
-            >
-              Edit profile
-            </Link>
-            <Link
-              href="/admin/skills"
-              className="p-3 rounded-md bg-[#0a0b0d] border border-white/10 hover:border-white/25 text-slate-200 hover:text-white transition-colors"
-            >
-              + Add skill
-            </Link>
-            <Link
-              href="/admin/education"
-              className="p-3 rounded-md bg-[#0a0b0d] border border-white/10 hover:border-white/25 text-slate-200 hover:text-white transition-colors"
-            >
-              Education ({educationCount})
-            </Link>
+      {/* Quick Actions & Recent Messages */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <section className="lg:col-span-5 bg-white border border-[var(--border-hairline)] border-t-[3px] border-t-[#4D2DB7]">
+          <div className="px-6 py-4 border-b border-[var(--border-hairline)]">
+            <h2 className="font-display font-bold type-body text-[var(--ink-primary)]">
+              Quick actions
+            </h2>
           </div>
-        </div>
 
-        <div className="lg:col-span-7 bg-[#111318] p-6 rounded-lg border border-white/10 space-y-4">
-          <div className="flex justify-between items-center border-b border-white/10 pb-3">
-            <h3 className="font-semibold text-white text-base">Recent messages</h3>
+          <div className="divide-y divide-[var(--border-hairline)]">
+            {shortcuts.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="flex items-center justify-between gap-4 px-6 py-4 hover:bg-[var(--bg-canvas)] transition-colors duration-200 group"
+              >
+                <div className="space-y-0.5">
+                  <p className="type-body font-semibold text-[var(--ink-primary)] group-hover:text-[#4D2DB7] transition-colors duration-200">
+                    {item.label}
+                  </p>
+                  <p className="type-sm text-[var(--ink-muted)]">{item.detail}</p>
+                </div>
+                <span
+                  aria-hidden="true"
+                  className="type-sm font-semibold text-[#4D2DB7] shrink-0"
+                >
+                  →
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        <section className="lg:col-span-7 bg-white border border-[var(--border-hairline)] border-t-[3px] border-t-[#E8B50D]">
+          <div className="px-6 py-4 border-b border-[var(--border-hairline)] flex items-center justify-between gap-4">
+            <h2 className="font-display font-bold type-body text-[var(--ink-primary)]">
+              Recent messages
+            </h2>
             <Link
               href="/admin/messages"
-              className="text-xs font-mono text-sky-400 hover:text-sky-300 transition-colors"
+              className="type-sm font-semibold text-[#4D2DB7] hover:text-[#24125E] transition-colors duration-200"
             >
-              View all →
+              View inbox →
             </Link>
           </div>
 
           {recentMessages.length === 0 ? (
-            <p className="text-sm text-slate-400 py-4">No messages yet.</p>
+            <div className="p-6">
+              <p className="type-body text-[var(--ink-muted)]">No messages received yet.</p>
+            </div>
           ) : (
-            <div className="space-y-3">
+            <div className="divide-y divide-[var(--border-hairline)]">
               {recentMessages.map((msg) => (
-                <div
-                  key={msg.id}
-                  className="p-4 rounded-md bg-[#0a0b0d] border border-white/10 text-sm space-y-1"
-                >
-                  <div className="flex justify-between items-center gap-2 text-xs font-mono">
-                    <span className="font-medium text-white">
-                      {msg.senderName} ({msg.senderEmail})
+                <div key={msg.id} className="p-6 space-y-1.5">
+                  <div className="flex flex-wrap justify-between items-baseline gap-2 type-sm">
+                    <span className="font-semibold text-[var(--ink-primary)]">
+                      {msg.senderName}{' '}
+                      <span className="font-normal text-[var(--ink-muted)]">
+                        ({msg.senderEmail})
+                      </span>
                     </span>
-                    <span className="text-slate-500">
+                    <span className="text-[var(--ink-muted)] tabular-nums">
                       {new Date(msg.createdAt).toLocaleDateString()}
                     </span>
                   </div>
-                  <p className="font-medium text-slate-200">{msg.subject}</p>
-                  <p className="text-slate-400 text-xs line-clamp-1">{msg.message}</p>
+                  <p className="type-body font-medium text-[#4D2DB7]">{msg.subject}</p>
+                  <p className="type-sm text-[var(--ink-muted)] line-clamp-1">
+                    {msg.message}
+                  </p>
                 </div>
               ))}
             </div>
           )}
-        </div>
+        </section>
       </div>
     </div>
   );

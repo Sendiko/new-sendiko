@@ -77,27 +77,31 @@ export default function AdminSkillsPage() {
   };
 
   const inputClass =
-    'w-full px-3 py-2 rounded-md bg-[#0a0b0d] border border-white/15 text-white placeholder-slate-500 text-sm focus:border-sky-400 focus:outline-none transition-colors';
+    'w-full px-4 py-2.5 bg-[var(--bg-canvas)] border border-[var(--border-hairline)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]/70 type-body focus:border-[#4D2DB7] focus:bg-white focus:outline-none transition-colors duration-200';
 
   return (
-    <div className="space-y-8 max-w-5xl">
-      <div className="space-y-1">
-        <h2 className="text-2xl font-bold text-white">Skills</h2>
-        <p className="text-sm text-slate-400">
-          Add or remove skills grouped by category.
+    <div className="space-y-10 max-w-6xl hero-reveal">
+      <div className="pb-6 border-b border-[var(--border-hairline)] space-y-1.5">
+        <h1 className="type-heading text-[var(--ink-primary)]">Skills</h1>
+        <p className="type-body text-[var(--ink-muted)]">
+          Add or remove skills grouped by technical category.
         </p>
       </div>
 
       {/* Add Skill Form */}
       <form
         onSubmit={handleAddSkill}
-        className="bg-[#111318] p-6 rounded-lg border border-white/10 space-y-4"
+        className="bg-white border border-[var(--border-hairline)] border-t-[3px] border-t-[#4D2DB7] p-6 sm:p-8 space-y-5"
       >
-        <h3 className="font-semibold text-base text-white">Add skill</h3>
+        <h2 className="font-display font-bold type-body text-[var(--ink-primary)]">
+          Add skill
+        </h2>
 
-        <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-          <div className="space-y-2">
-            <label className="block text-sm font-medium text-slate-300">Category</label>
+        <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-end">
+          <div className="sm:col-span-3 space-y-2">
+            <label className="block type-sm font-medium text-[var(--ink-primary)]">
+              Category
+            </label>
             <select
               value={newSkill.categoryId}
               onChange={(e) => setNewSkill({ ...newSkill, categoryId: e.target.value })}
@@ -111,35 +115,42 @@ export default function AdminSkillsPage() {
             </select>
           </div>
 
-          <div className="space-y-2">
-            <label className="block text-sm font-medium text-slate-300">Skill name</label>
+          <div className="sm:col-span-4 space-y-2">
+            <label className="block type-sm font-medium text-[var(--ink-primary)]">
+              Skill name
+            </label>
             <input
               type="text"
               required
               value={newSkill.name}
               onChange={(e) => setNewSkill({ ...newSkill, name: e.target.value })}
-              placeholder="e.g. Swift, Jetpack Compose"
+              placeholder="e.g. Kotlin, Jetpack Compose"
               className={inputClass}
             />
           </div>
 
-          <div className="space-y-2">
-            <label className="block text-sm font-medium text-slate-300">Years</label>
+          <div className="sm:col-span-2 space-y-2">
+            <label className="block type-sm font-medium text-[var(--ink-primary)]">
+              Years
+            </label>
             <input
               type="number"
               step="0.5"
               value={newSkill.yearsOfExp || 0}
               onChange={(e) =>
-                setNewSkill({ ...newSkill, yearsOfExp: parseFloat(e.target.value) || 0 })
+                setNewSkill({
+                  ...newSkill,
+                  yearsOfExp: parseFloat(e.target.value) || 0,
+                })
               }
-              className={inputClass}
+              className={`${inputClass} tabular-nums`}
             />
           </div>
 
-          <div className="flex items-end">
+          <div className="sm:col-span-3">
             <button
               type="submit"
-              className="w-full py-2 bg-white hover:bg-slate-200 text-[#0a0b0d] font-medium text-sm rounded-md transition-colors cursor-pointer"
+              className="w-full py-3 bg-[#4D2DB7] hover:bg-[#3A2093] text-white font-semibold type-sm transition-colors duration-200 cursor-pointer"
             >
               Add skill
             </button>
@@ -147,44 +158,67 @@ export default function AdminSkillsPage() {
         </div>
       </form>
 
-      {/* Categories & Skills */}
+      {/* Categories & Skills Hairline Matrix */}
       {loading ? (
-        <div className="p-8 text-sm font-mono text-slate-400">Loading skills...</div>
+        <div className="bg-white border border-[var(--border-hairline)] p-8 type-sm text-[var(--ink-muted)]">
+          Loading skills...
+        </div>
+      ) : categories.length === 0 ? (
+        <div className="bg-white border border-[var(--border-hairline)] p-8 type-body text-[var(--ink-muted)]">
+          No skill categories available yet.
+        </div>
       ) : (
-        <div className="space-y-6">
-          {categories.map((cat) => (
-            <div
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          {categories.map((cat, idx) => (
+            <section
               key={cat.id}
-              className="bg-[#111318] p-6 rounded-lg border border-white/10 space-y-4"
+              className={`bg-white border border-[var(--border-hairline)] border-t-[3px] ${
+                idx === 0 ? 'border-t-[#E8B50D]' : 'border-t-[#4D2DB7]'
+              }`}
             >
-              <h3 className="font-semibold text-base text-white border-b border-white/10 pb-3">
-                {cat.name} ({cat.skills.length})
-              </h3>
+              <div className="px-6 py-4 border-b border-[var(--border-hairline)] flex items-baseline justify-between gap-4">
+                <h2 className="font-display font-bold type-body text-[var(--ink-primary)]">
+                  {cat.name}
+                </h2>
+                <span className="type-sm text-[var(--ink-muted)] tabular-nums">
+                  {cat.skills.length}
+                </span>
+              </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              <div className="divide-y divide-[var(--border-hairline)]">
                 {cat.skills.map((s) => (
                   <div
                     key={s.id}
-                    className="p-3 rounded-md bg-[#0a0b0d] border border-white/10 flex items-center justify-between text-sm"
+                    className="px-6 py-3.5 flex items-center justify-between gap-4 hover:bg-[var(--bg-canvas)]/70 transition-colors duration-150"
                   >
-                    <div className="flex items-baseline gap-2 min-w-0">
-                      <span className="font-medium text-white truncate">{s.name}</span>
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      {s.featured && (
+                        <span
+                          aria-hidden="true"
+                          className="w-1.5 h-4 bg-[#E8B50D] shrink-0 block"
+                        />
+                      )}
+                      <span className="type-body font-medium text-[var(--ink-primary)] truncate">
+                        {s.name}
+                      </span>
                       {s.yearsOfExp ? (
-                        <span className="text-slate-400 font-mono text-xs shrink-0">
+                        <span className="type-sm text-[var(--ink-muted)] tabular-nums shrink-0">
                           {s.yearsOfExp} yrs
                         </span>
                       ) : null}
                     </div>
+
                     <button
+                      type="button"
                       onClick={() => handleDeleteSkill(s.id)}
-                      className="text-rose-400 hover:text-rose-300 text-xs font-mono px-2 py-1 cursor-pointer"
+                      className="type-sm font-medium text-rose-700 hover:text-rose-900 transition-colors duration-200 cursor-pointer shrink-0"
                     >
                       Remove
                     </button>
                   </div>
                 ))}
               </div>
-            </div>
+            </section>
           ))}
         </div>
       )}

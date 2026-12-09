@@ -27,6 +27,12 @@ interface ProjectItem {
   testCoverage?: number | null;
 }
 
+const PLATFORM_LABELS: Record<ProjectItem['platform'], string> = {
+  ANDROID: 'Android',
+  IOS: 'iOS',
+  CROSS_PLATFORM: 'Cross-Platform',
+};
+
 export default function AdminProjectsPage() {
   const [projects, setProjects] = useState<ProjectItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -41,7 +47,7 @@ export default function AdminProjectsPage() {
     longDescription: '',
     challenge: '',
     solution: '',
-    platform: 'CROSS_PLATFORM' as 'IOS' | 'ANDROID' | 'CROSS_PLATFORM',
+    platform: 'ANDROID' as 'IOS' | 'ANDROID' | 'CROSS_PLATFORM',
     status: 'COMPLETED',
     featured: false,
     featuredOrder: 0,
@@ -187,22 +193,23 @@ export default function AdminProjectsPage() {
   };
 
   const inputClass =
-    'w-full px-3 py-2 rounded-md bg-[#0a0b0d] border border-white/15 text-white placeholder-slate-500 text-sm focus:border-sky-400 focus:outline-none transition-colors';
+    'w-full px-4 py-2.5 bg-[var(--bg-canvas)] border border-[var(--border-hairline)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]/70 type-body focus:border-[#4D2DB7] focus:bg-white focus:outline-none transition-colors duration-200';
 
   return (
-    <div className="space-y-6 max-w-6xl">
-      <div className="flex flex-wrap justify-between items-center gap-4">
-        <div className="space-y-1">
-          <h2 className="text-2xl font-bold text-white">Projects</h2>
-          <p className="text-sm text-slate-400">
-            Create, edit, feature, or remove portfolio case studies.
+    <div className="space-y-8 max-w-6xl hero-reveal">
+      <div className="flex flex-wrap justify-between items-end gap-4 pb-6 border-b border-[var(--border-hairline)]">
+        <div className="space-y-1.5">
+          <h1 className="type-heading text-[var(--ink-primary)]">Projects</h1>
+          <p className="type-body text-[var(--ink-muted)]">
+            Create, edit, feature, or remove portfolio apps and Dribbble showcases.
           </p>
         </div>
 
         {!isEditing && (
           <button
+            type="button"
             onClick={openCreateForm}
-            className="px-4 py-2 bg-white hover:bg-slate-200 text-[#0a0b0d] font-medium text-sm rounded-md transition-colors cursor-pointer"
+            className="px-6 py-3 bg-[#4D2DB7] hover:bg-[#3A2093] text-white font-semibold type-sm transition-colors duration-200 cursor-pointer"
           >
             + New project
           </button>
@@ -212,37 +219,39 @@ export default function AdminProjectsPage() {
       {isEditing ? (
         <form
           onSubmit={handleSubmit}
-          className="bg-[#111318] p-6 sm:p-8 rounded-lg border border-white/10 space-y-6"
+          className="bg-white border border-[var(--border-hairline)] border-t-[3px] border-t-[#4D2DB7] p-6 sm:p-9 space-y-7"
         >
-          <div className="flex justify-between items-center border-b border-white/10 pb-4">
-            <h3 className="font-semibold text-lg text-white">
+          <div className="flex justify-between items-center border-b border-[var(--border-hairline)] pb-4">
+            <h2 className="font-display font-bold type-body text-[var(--ink-primary)]">
               {editingId ? 'Edit project' : 'New project'}
-            </h3>
+            </h2>
             <button
               type="button"
               onClick={() => setIsEditing(false)}
-              className="text-sm text-slate-400 hover:text-white cursor-pointer"
+              className="type-sm font-medium text-[var(--ink-muted)] hover:text-[var(--ink-primary)] cursor-pointer transition-colors duration-200"
             >
               Cancel
             </button>
           </div>
 
           {formError && (
-            <div className="p-4 bg-rose-950/50 border border-rose-500/30 text-rose-300 rounded-md text-sm flex items-center justify-between gap-4">
+            <div className="p-4 bg-rose-50 border-l-[3px] border-l-rose-700 text-rose-950 type-sm flex items-center justify-between gap-4">
               <span>{formError}</span>
               <button
                 type="button"
                 onClick={() => setFormError(null)}
-                className="text-rose-300 hover:text-white font-mono text-xs cursor-pointer"
+                className="font-semibold text-rose-800 hover:text-rose-950 cursor-pointer"
               >
                 Dismiss
               </button>
             </div>
           )}
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-slate-300">Title</label>
+              <label className="block type-sm font-medium text-[var(--ink-primary)]">
+                Title
+              </label>
               <input
                 type="text"
                 required
@@ -253,20 +262,24 @@ export default function AdminProjectsPage() {
             </div>
 
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-slate-300">URL slug</label>
+              <label className="block type-sm font-medium text-[var(--ink-primary)]">
+                URL slug
+              </label>
               <input
                 type="text"
                 required
                 value={formData.slug}
                 onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
-                placeholder="my-app"
+                placeholder="my-kotlin-app"
                 className={inputClass}
               />
             </div>
           </div>
 
           <div className="space-y-2">
-            <label className="block text-sm font-medium text-slate-300">Tagline</label>
+            <label className="block type-sm font-medium text-[var(--ink-primary)]">
+              Tagline
+            </label>
             <input
               type="text"
               required
@@ -277,7 +290,9 @@ export default function AdminProjectsPage() {
           </div>
 
           <div className="space-y-2">
-            <label className="block text-sm font-medium text-slate-300">Short description</label>
+            <label className="block type-sm font-medium text-[var(--ink-primary)]">
+              Short description
+            </label>
             <textarea
               rows={2}
               required
@@ -287,33 +302,39 @@ export default function AdminProjectsPage() {
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-rose-300">The problem</label>
+              <label className="block type-sm font-medium text-[#4D2DB7]">
+                The challenge
+              </label>
               <textarea
                 rows={3}
                 value={formData.challenge}
                 onChange={(e) => setFormData({ ...formData, challenge: e.target.value })}
-                placeholder="Describe the bottleneck or problem..."
+                placeholder="Describe the engineering problem..."
                 className={inputClass}
               />
             </div>
 
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-emerald-300">The solution</label>
+              <label className="block type-sm font-medium text-[var(--ink-primary)]">
+                The solution
+              </label>
               <textarea
                 rows={3}
                 value={formData.solution}
                 onChange={(e) => setFormData({ ...formData, solution: e.target.value })}
-                placeholder="Describe how you solved it..."
+                placeholder="Describe how you architected the solution..."
                 className={inputClass}
               />
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-slate-300">Platform</label>
+              <label className="block type-sm font-medium text-[var(--ink-primary)]">
+                Platform
+              </label>
               <select
                 value={formData.platform}
                 onChange={(e) =>
@@ -324,14 +345,16 @@ export default function AdminProjectsPage() {
                 }
                 className={inputClass}
               >
-                <option value="IOS">iOS</option>
                 <option value="ANDROID">Android</option>
+                <option value="IOS">iOS</option>
                 <option value="CROSS_PLATFORM">Cross-Platform</option>
               </select>
             </div>
 
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-slate-300">Status</label>
+              <label className="block type-sm font-medium text-[var(--ink-primary)]">
+                Status
+              </label>
               <select
                 value={formData.status}
                 onChange={(e) => setFormData({ ...formData, status: e.target.value })}
@@ -345,34 +368,45 @@ export default function AdminProjectsPage() {
             </div>
 
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-slate-300">Architecture</label>
+              <label className="block type-sm font-medium text-[var(--ink-primary)]">
+                Architecture
+              </label>
               <input
                 type="text"
                 value={formData.architecture}
-                onChange={(e) => setFormData({ ...formData, architecture: e.target.value })}
-                placeholder="Clean Architecture + MVVM"
+                onChange={(e) =>
+                  setFormData({ ...formData, architecture: e.target.value })
+                }
+                placeholder="Clean Architecture + MVI + Coroutines"
                 className={inputClass}
               />
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-slate-300">Downloads</label>
+              <label className="block type-sm font-medium text-[var(--ink-primary)]">
+                Downloads
+              </label>
               <input
                 type="number"
                 min={0}
                 value={formData.downloadsCount}
                 onChange={(e) =>
-                  setFormData({ ...formData, downloadsCount: parseInt(e.target.value) || 0 })
+                  setFormData({
+                    ...formData,
+                    downloadsCount: parseInt(e.target.value) || 0,
+                  })
                 }
-                placeholder="e.g. 10000"
-                className={inputClass}
+                placeholder="e.g. 50000"
+                className={`${inputClass} tabular-nums`}
               />
             </div>
 
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-slate-300">Rating (0.0 – 5.0)</label>
+              <label className="block type-sm font-medium text-[var(--ink-primary)]">
+                Rating (0.0 to 5.0)
+              </label>
               <input
                 type="number"
                 step="0.1"
@@ -380,94 +414,122 @@ export default function AdminProjectsPage() {
                 max={5}
                 value={formData.rating}
                 onChange={(e) =>
-                  setFormData({ ...formData, rating: parseFloat(e.target.value) || 0 })
+                  setFormData({
+                    ...formData,
+                    rating: parseFloat(e.target.value) || 0,
+                  })
                 }
                 placeholder="e.g. 4.8"
-                className={inputClass}
+                className={`${inputClass} tabular-nums`}
               />
             </div>
           </div>
 
-          <div className="p-4 bg-[#0a0b0d] rounded-md border border-white/10 flex flex-wrap items-center justify-between gap-4">
+          <div className="p-5 bg-[var(--bg-canvas)] border border-[var(--border-hairline)] border-l-[3px] border-l-[#E8B50D] flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <input
                 id="featuredProject"
                 type="checkbox"
                 checked={formData.featured}
-                onChange={(e) => setFormData({ ...formData, featured: e.target.checked })}
-                className="w-4 h-4 accent-sky-400 rounded"
+                onChange={(e) =>
+                  setFormData({ ...formData, featured: e.target.checked })
+                }
+                className="w-4 h-4 accent-[#4D2DB7]"
               />
               <div>
                 <label
                   htmlFor="featuredProject"
-                  className="block text-sm font-medium text-white cursor-pointer"
+                  className="block type-body font-semibold text-[var(--ink-primary)] cursor-pointer"
                 >
                   Feature on homepage
                 </label>
-                <p className="text-xs text-slate-400">
-                  Show this project in the homepage selected projects section.
+                <p className="type-sm text-[var(--ink-muted)]">
+                  Display this work in the Selected works showcase.
                 </p>
               </div>
             </div>
 
             {formData.featured && (
-              <div className="flex items-center gap-2">
-                <label className="text-sm text-slate-300">Order:</label>
+              <div className="flex items-center gap-3">
+                <label className="type-sm font-medium text-[var(--ink-primary)]">
+                  Order
+                </label>
                 <input
                   type="number"
                   min={0}
                   value={formData.featuredOrder}
                   onChange={(e) =>
-                    setFormData({ ...formData, featuredOrder: parseInt(e.target.value) || 0 })
+                    setFormData({
+                      ...formData,
+                      featuredOrder: parseInt(e.target.value) || 0,
+                    })
                   }
-                  className="w-20 px-3 py-1 bg-[#111318] border border-white/15 rounded-md text-sm text-white font-mono"
+                  className="w-20 px-3 py-2 bg-white border border-[var(--border-hairline)] type-sm text-[var(--ink-primary)] tabular-nums focus:border-[#4D2DB7] focus:outline-none"
                 />
               </div>
             )}
           </div>
 
-          <div className="space-y-4 pt-4 border-t border-white/10">
-            <h4 className="text-sm font-semibold text-white">External links</h4>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="space-y-4 pt-4 border-t border-[var(--border-hairline)]">
+            <h3 className="font-display font-bold type-body text-[var(--ink-primary)]">
+              External links
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               <div className="space-y-2">
-                <label className="block text-sm font-medium text-slate-300">GitHub URL</label>
+                <label className="block type-sm font-medium text-[var(--ink-primary)]">
+                  GitHub URL
+                </label>
                 <input
                   type="url"
                   value={formData.githubUrl}
-                  onChange={(e) => setFormData({ ...formData, githubUrl: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, githubUrl: e.target.value })
+                  }
                   placeholder="https://github.com/..."
                   className={inputClass}
                 />
               </div>
 
               <div className="space-y-2">
-                <label className="block text-sm font-medium text-slate-300">App Store URL</label>
-                <input
-                  type="url"
-                  value={formData.appStoreUrl}
-                  onChange={(e) => setFormData({ ...formData, appStoreUrl: e.target.value })}
-                  placeholder="https://apps.apple.com/..."
-                  className={inputClass}
-                />
-              </div>
-
-              <div className="space-y-2">
-                <label className="block text-sm font-medium text-slate-300">Google Play URL</label>
+                <label className="block type-sm font-medium text-[var(--ink-primary)]">
+                  Google Play URL
+                </label>
                 <input
                   type="url"
                   value={formData.playStoreUrl}
-                  onChange={(e) => setFormData({ ...formData, playStoreUrl: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, playStoreUrl: e.target.value })
+                  }
                   placeholder="https://play.google.com/..."
                   className={inputClass}
                 />
               </div>
 
               <div className="space-y-2">
-                <label className="block text-sm font-medium text-slate-300">Demo URL</label>
+                <label className="block type-sm font-medium text-[var(--ink-primary)]">
+                  App Store URL
+                </label>
+                <input
+                  type="url"
+                  value={formData.appStoreUrl}
+                  onChange={(e) =>
+                    setFormData({ ...formData, appStoreUrl: e.target.value })
+                  }
+                  placeholder="https://apps.apple.com/..."
+                  className={inputClass}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label className="block type-sm font-medium text-[var(--ink-primary)]">
+                  Demo URL
+                </label>
                 <input
                   type="url"
                   value={formData.demoUrl}
-                  onChange={(e) => setFormData({ ...formData, demoUrl: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, demoUrl: e.target.value })
+                  }
                   placeholder="https://demo.example.com"
                   className={inputClass}
                 />
@@ -475,9 +537,9 @@ export default function AdminProjectsPage() {
             </div>
           </div>
 
-          <div className="pt-4 border-t border-white/10">
+          <div className="pt-4 border-t border-[var(--border-hairline)]">
             <FileUpload
-              label="Cover image"
+              label="Dribbble showcase cover image (4:3 recommended)"
               value={formData.coverImageUrl}
               onChange={(url) => setFormData({ ...formData, coverImageUrl: url })}
               folder="projects"
@@ -485,73 +547,96 @@ export default function AdminProjectsPage() {
             />
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-6 pt-2">
             <button
               type="submit"
               disabled={submitting}
-              className="px-6 py-3 bg-white hover:bg-slate-200 text-[#0a0b0d] rounded-md text-sm font-medium disabled:opacity-50 transition-colors cursor-pointer"
+              className="px-7 py-3.5 bg-[#4D2DB7] hover:bg-[#3A2093] text-white font-semibold type-body disabled:opacity-50 transition-colors duration-200 cursor-pointer"
             >
-              {submitting ? 'Saving...' : editingId ? 'Update project' : 'Save project'}
+              {submitting
+                ? 'Saving...'
+                : editingId
+                  ? 'Update project'
+                  : 'Save project'}
             </button>
             <button
               type="button"
               disabled={submitting}
               onClick={() => setIsEditing(false)}
-              className="px-4 py-3 text-slate-300 hover:text-white rounded-md text-sm border border-white/15 cursor-pointer"
+              className="type-sm font-medium text-[var(--ink-muted)] hover:text-[var(--ink-primary)] transition-colors duration-200 cursor-pointer"
             >
               Cancel
             </button>
           </div>
         </form>
       ) : (
-        <div className="bg-[#111318] rounded-lg border border-white/10 overflow-x-auto">
+        <div className="bg-white border border-[var(--border-hairline)] overflow-x-auto">
           {loading ? (
-            <div className="p-8 text-sm font-mono text-slate-400">Loading projects...</div>
+            <div className="p-8 type-sm text-[var(--ink-muted)]">
+              Loading projects...
+            </div>
+          ) : projects.length === 0 ? (
+            <div className="p-8 type-body text-[var(--ink-muted)]">
+              No projects added yet. Use New project to create your first case study.
+            </div>
           ) : (
-            <table className="w-full text-left text-sm">
-              <thead className="bg-[#0a0b0d] border-b border-white/10 text-slate-400 font-mono text-xs">
+            <table className="w-full text-left border-collapse">
+              <thead className="bg-[var(--bg-canvas)] border-b border-[var(--border-hairline)] type-sm text-[var(--ink-muted)]">
                 <tr>
-                  <th className="p-4 font-medium">Title</th>
-                  <th className="p-4 font-medium">Platform</th>
-                  <th className="p-4 font-medium">Downloads</th>
-                  <th className="p-4 font-medium">Featured</th>
-                  <th className="p-4 font-medium text-right">Actions</th>
+                  <th className="px-6 py-3.5 font-medium">Title</th>
+                  <th className="px-6 py-3.5 font-medium">Platform</th>
+                  <th className="px-6 py-3.5 font-medium">Downloads</th>
+                  <th className="px-6 py-3.5 font-medium">Featured</th>
+                  <th className="px-6 py-3.5 font-medium text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/10">
+              <tbody className="divide-y divide-[var(--border-hairline)] type-sm">
                 {projects.map((proj) => (
-                  <tr key={proj.id} className="hover:bg-white/[0.02]">
-                    <td className="p-4">
-                      <div className="font-medium text-white">{proj.title}</div>
-                      <div className="text-slate-400 font-mono text-xs">{proj.slug}</div>
+                  <tr
+                    key={proj.id}
+                    className="hover:bg-[var(--bg-canvas)]/70 transition-colors duration-150"
+                  >
+                    <td className="px-6 py-4">
+                      <div className="font-semibold type-body text-[var(--ink-primary)]">
+                        {proj.title}
+                      </div>
+                      <div className="text-[var(--ink-muted)]">{proj.slug}</div>
                     </td>
-                    <td className="p-4 font-mono text-xs text-sky-400">{proj.platform}</td>
-                    <td className="p-4 font-mono text-xs text-slate-300">
-                      {proj.downloadsCount ? proj.downloadsCount.toLocaleString() : '—'}
+                    <td className="px-6 py-4 font-medium text-[#4D2DB7]">
+                      {PLATFORM_LABELS[proj.platform]}
                     </td>
-                    <td className="p-4">
+                    <td className="px-6 py-4 text-[var(--ink-primary)] tabular-nums">
+                      {proj.downloadsCount
+                        ? proj.downloadsCount.toLocaleString()
+                        : '-'}
+                    </td>
+                    <td className="px-6 py-4">
                       <button
                         type="button"
                         onClick={() => handleToggleFeatured(proj)}
-                        className={`px-3 py-1 rounded text-xs font-mono border cursor-pointer transition-colors ${
+                        className={`px-3 py-1.5 border type-sm font-medium cursor-pointer transition-colors duration-200 tabular-nums ${
                           proj.featured
-                            ? 'bg-emerald-950/60 text-emerald-300 border-emerald-500/30'
-                            : 'bg-[#0a0b0d] text-slate-400 border-white/10 hover:text-white'
+                            ? 'bg-[#FFF9E3] text-[#120F1D] border-[#E8B50D]'
+                            : 'bg-white text-[var(--ink-muted)] border-[var(--border-hairline)] hover:border-[#4D2DB7] hover:text-[var(--ink-primary)]'
                         }`}
                       >
-                        {proj.featured ? `Featured (#${proj.featuredOrder})` : 'Not featured'}
+                        {proj.featured
+                          ? `Featured (#${proj.featuredOrder})`
+                          : 'Standard'}
                       </button>
                     </td>
-                    <td className="p-4 text-right space-x-2 font-mono text-xs whitespace-nowrap">
+                    <td className="px-6 py-4 text-right whitespace-nowrap space-x-4">
                       <button
+                        type="button"
                         onClick={() => openEditForm(proj)}
-                        className="px-3 py-1 bg-white/10 hover:bg-white/15 text-white rounded cursor-pointer"
+                        className="font-semibold text-[#4D2DB7] hover:text-[#24125E] transition-colors duration-200 cursor-pointer"
                       >
                         Edit
                       </button>
                       <button
+                        type="button"
                         onClick={() => handleDelete(proj.id)}
-                        className="px-3 py-1 bg-rose-950/50 hover:bg-rose-900/70 text-rose-300 rounded cursor-pointer"
+                        className="font-medium text-rose-700 hover:text-rose-900 transition-colors duration-200 cursor-pointer"
                       >
                         Delete
                       </button>

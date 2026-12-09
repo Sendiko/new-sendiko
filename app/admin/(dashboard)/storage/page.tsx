@@ -10,6 +10,9 @@ interface StorageItem {
   lastModified: string;
 }
 
+const UPLOAD_FOLDERS = ['uploads', 'projects', 'avatars', 'skills'] as const;
+const FILTER_FOLDERS = ['all', 'uploads', 'projects', 'avatars', 'skills'] as const;
+
 export default function AdminStoragePage() {
   const [files, setFiles] = useState<StorageItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -34,7 +37,9 @@ export default function AdminStoragePage() {
     } catch (err: unknown) {
       console.error('Error fetching storage list:', err);
       setError(
-        err instanceof Error ? err.message : 'Error connecting to MinIO object storage.'
+        err instanceof Error
+          ? err.message
+          : 'Error connecting to MinIO object storage.'
       );
     } finally {
       setLoading(false);
@@ -81,44 +86,58 @@ export default function AdminStoragePage() {
   };
 
   return (
-    <div className="max-w-6xl space-y-8">
+    <div className="max-w-6xl space-y-10 hero-reveal">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <h2 className="text-2xl font-bold text-white">Storage & media</h2>
-          <p className="text-sm text-slate-400">
-            Manage files stored in MinIO (proxied through the Next.js API).
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[var(--border-hairline)]">
+        <div className="space-y-1.5">
+          <h1 className="type-heading text-[var(--ink-primary)]">Storage & media</h1>
+          <p className="type-body text-[var(--ink-muted)]">
+            Upload and manage portrait photos and Dribbble showcases stored in MinIO.
           </p>
         </div>
 
         <button
+          type="button"
           onClick={fetchFiles}
           disabled={loading}
-          className="px-4 py-2 bg-[#111318] hover:bg-white/10 text-slate-200 border border-white/15 rounded-md text-sm font-medium transition-colors self-start sm:self-auto cursor-pointer"
+          className="px-5 py-2.5 bg-white hover:bg-[var(--bg-surface-muted)] text-[var(--ink-primary)] border border-[var(--border-hairline)] hover:border-[#4D2DB7] type-sm font-medium transition-colors duration-200 self-start sm:self-auto cursor-pointer"
         >
           {loading ? 'Refreshing...' : 'Refresh bucket'}
         </button>
       </div>
 
       {/* Upload Section */}
-      <div className="bg-[#111318] border border-white/10 rounded-lg p-6 space-y-4">
-        <h3 className="text-base font-semibold text-white">Upload asset</h3>
+      <section className="bg-white border border-[var(--border-hairline)] border-t-[3px] border-t-[#4D2DB7] p-6 sm:p-8 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <h2 className="font-display font-bold type-body text-[var(--ink-primary)]">
+            Upload asset
+          </h2>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-mono text-slate-400 mr-2">Folder:</span>
-          {['uploads', 'projects', 'avatars', 'skills'].map((f) => (
-            <button
-              key={f}
-              onClick={() => setUploadFolder(f)}
-              className={`px-3 py-1 text-xs font-mono rounded-md transition-colors border cursor-pointer ${
-                uploadFolder === f
-                  ? 'bg-white text-[#0a0b0d] border-white font-medium'
-                  : 'bg-[#0a0b0d] text-slate-400 border-white/10 hover:text-white'
-              }`}
-            >
-              /{f}
-            </button>
-          ))}
+          <div
+            role="tablist"
+            aria-label="Target upload folder"
+            className="inline-flex flex-wrap border border-[var(--border-hairline)] divide-x divide-[var(--border-hairline)]"
+          >
+            {UPLOAD_FOLDERS.map((folder) => {
+              const selected = uploadFolder === folder;
+              return (
+                <button
+                  key={folder}
+                  role="tab"
+                  type="button"
+                  aria-selected={selected}
+                  onClick={() => setUploadFolder(folder)}
+                  className={`px-3.5 py-1.5 type-sm font-medium transition-colors duration-200 cursor-pointer ${
+                    selected
+                      ? 'bg-[#4D2DB7] text-white'
+                      : 'bg-white text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-surface-muted)]'
+                  }`}
+                >
+                  /{folder}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <FileUpload
@@ -130,123 +149,149 @@ export default function AdminStoragePage() {
           folder={uploadFolder}
           placeholder="Upload file or paste URL..."
         />
-      </div>
+      </section>
 
       {/* Filter Tabs & Files Grid */}
-      <div className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-3">
-          <div className="flex flex-wrap gap-2">
-            {['all', 'uploads', 'projects', 'avatars', 'skills'].map((folder) => (
-              <button
-                key={folder}
-                onClick={() => setActiveFolder(folder)}
-                className={`px-3 py-2 text-xs font-mono rounded-md transition-colors cursor-pointer ${
-                  activeFolder === folder
-                    ? 'bg-white text-[#0a0b0d] font-medium'
-                    : 'text-slate-400 hover:text-white hover:bg-white/5'
-                }`}
-              >
-                {folder}
-              </button>
-            ))}
+      <section className="space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[var(--border-hairline)]">
+          <div
+            role="tablist"
+            aria-label="Filter stored assets by folder"
+            className="inline-flex flex-wrap border border-[var(--border-hairline)] bg-white divide-x divide-[var(--border-hairline)]"
+          >
+            {FILTER_FOLDERS.map((folder) => {
+              const selected = activeFolder === folder;
+              return (
+                <button
+                  key={folder}
+                  role="tab"
+                  type="button"
+                  aria-selected={selected}
+                  onClick={() => setActiveFolder(folder)}
+                  className={`px-4 py-2 type-sm font-medium transition-colors duration-200 cursor-pointer ${
+                    selected
+                      ? 'bg-[#4D2DB7] text-white'
+                      : 'bg-white text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-surface-muted)]'
+                  }`}
+                >
+                  {folder === 'all' ? 'All files' : folder}
+                </button>
+              );
+            })}
           </div>
 
-          <span className="text-xs font-mono text-slate-400">
+          <span className="type-sm text-[var(--ink-muted)] tabular-nums">
             {files.length} {files.length === 1 ? 'file' : 'files'}
           </span>
         </div>
 
         {error && (
-          <div className="bg-rose-950/50 border border-rose-500/30 rounded-md p-4 text-sm text-rose-300">
+          <div className="bg-rose-50 border-l-[3px] border-l-rose-700 p-4 type-sm text-rose-950">
             {error}
           </div>
         )}
 
         {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-            {[1, 2, 3, 4].map((i) => (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[1, 2, 3].map((i) => (
               <div
                 key={i}
-                className="h-48 bg-[#111318] rounded-lg border border-white/10"
-              />
+                className="bg-white border border-[var(--border-hairline)]"
+              >
+                <div className="aspect-[4/3] bg-[var(--bg-surface-muted)]" />
+                <div className="p-4 space-y-2">
+                  <div className="h-4 bg-[var(--bg-surface-muted)] w-3/4" />
+                  <div className="h-4 bg-[var(--bg-surface-muted)] w-1/2" />
+                </div>
+              </div>
             ))}
           </div>
         ) : files.length === 0 ? (
-          <div className="p-8 bg-[#111318] rounded-lg border border-white/10 space-y-1">
-            <h3 className="text-white font-medium text-sm">No files found</h3>
-            <p className="text-slate-400 text-xs">Upload a file above to add media.</p>
+          <div className="p-8 bg-white border border-[var(--border-hairline)] border-l-[3px] border-l-[#E8B50D] space-y-1">
+            <h3 className="font-display font-bold type-body text-[var(--ink-primary)]">
+              No files found
+            </h3>
+            <p className="type-sm text-[var(--ink-muted)]">
+              Upload a portrait or Dribbble showcase image above to add media.
+            </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {files.map((file) => {
               const isImg = file.key.match(/\.(jpg|jpeg|png|gif|webp|svg)$/i);
 
               return (
-                <div
+                <article
                   key={file.key}
-                  className="bg-[#111318] border border-white/10 hover:border-white/25 rounded-lg overflow-hidden flex flex-col transition-colors"
+                  className="bg-white border border-[var(--border-hairline)] hover:border-[#4D2DB7] overflow-hidden flex flex-col transition-colors duration-200"
                 >
-                  <div className="h-36 bg-[#0a0b0d] flex items-center justify-center overflow-hidden border-b border-white/10">
+                  <div className="aspect-[4/3] bg-[#160D35] flex items-center justify-center overflow-hidden border-b border-[var(--border-hairline)]">
                     {isImg ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={file.url}
                         alt={file.key}
-                        className="w-full h-full object-cover"
+                        className="w-full h-full object-cover object-center"
                         onError={(e) => {
                           (e.target as HTMLElement).style.display = 'none';
                         }}
                       />
                     ) : (
-                      <span className="text-xs font-mono text-slate-500">
+                      <span className="type-sm font-medium text-white/75">
                         {file.key.split('.').pop() || 'file'}
                       </span>
                     )}
                   </div>
 
-                  <div className="p-3 flex-1 flex flex-col justify-between gap-3">
-                    <div>
-                      <p className="text-xs font-medium text-white truncate" title={file.key}>
+                  <div className="p-5 flex-1 flex flex-col justify-between gap-4">
+                    <div className="space-y-1">
+                      <p
+                        className="type-sm font-semibold text-[var(--ink-primary)] truncate"
+                        title={file.key}
+                      >
                         {file.key}
                       </p>
-                      <div className="flex items-center justify-between text-xs font-mono text-slate-400 mt-1">
+                      <div className="flex items-center justify-between type-sm text-[var(--ink-muted)] tabular-nums">
                         <span>{formatBytes(file.size)}</span>
                         <span>{new Date(file.lastModified).toLocaleDateString()}</span>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2 pt-2 border-t border-white/10 text-xs font-mono">
+                    <div className="flex items-center justify-between gap-3 pt-3 border-t border-[var(--border-hairline)] type-sm">
                       <button
+                        type="button"
                         onClick={() => copyToClipboard(file.url, file.key)}
-                        className="flex-1 py-1 px-2 bg-white/10 hover:bg-white/15 text-slate-200 rounded transition-colors cursor-pointer"
+                        className="font-semibold text-[#4D2DB7] hover:text-[#24125E] transition-colors duration-200 cursor-pointer"
                       >
                         {copiedKey === file.key ? 'Copied' : 'Copy URL'}
                       </button>
 
-                      <a
-                        href={file.url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="py-1 px-2 bg-[#0a0b0d] hover:bg-white/10 text-slate-300 border border-white/10 rounded transition-colors"
-                      >
-                        Open
-                      </a>
-
-                      <button
-                        onClick={() => handleDelete(file.key)}
-                        disabled={deletingKey === file.key}
-                        className="py-1 px-2 bg-rose-950/50 hover:bg-rose-900/70 text-rose-300 rounded transition-colors cursor-pointer disabled:opacity-50"
-                      >
-                        {deletingKey === file.key ? '...' : 'Del'}
-                      </button>
+                      <div className="flex items-center gap-4">
+                        <a
+                          href={file.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="font-medium text-[var(--ink-muted)] hover:text-[var(--ink-primary)] transition-colors duration-200"
+                        >
+                          Open
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(file.key)}
+                          disabled={deletingKey === file.key}
+                          className="font-medium text-rose-700 hover:text-rose-900 transition-colors duration-200 cursor-pointer disabled:opacity-50"
+                        >
+                          {deletingKey === file.key ? '...' : 'Delete'}
+                        </button>
+                      </div>
                     </div>
                   </div>
-                </div>
+                </article>
               );
             })}
           </div>
         )}
-      </div>
+      </section>
     </div>
   );
 }

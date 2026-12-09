@@ -29,7 +29,8 @@ export default function AdminLoginPage() {
         throw new Error(data.error || 'Authentication failed');
       }
 
-      document.cookie = 'admin_session=authenticated; path=/; max-age=604800; SameSite=Lax';
+      document.cookie =
+        'admin_session=authenticated; path=/; max-age=604800; SameSite=Lax';
       setStatusMsg('Signed in. Redirecting...');
 
       setTimeout(() => {
@@ -44,56 +45,78 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0a0b0d] text-white flex items-center justify-center p-4">
-      <div className="w-full max-w-md bg-[#111318] p-8 rounded-lg border border-white/10 space-y-6">
-        <div className="space-y-2">
-          <h1 className="text-2xl font-bold tracking-tight text-white">
-            Admin sign in
-          </h1>
-          <p className="text-sm text-slate-400">
-            Enter your admin passcode to manage portfolio content.
-          </p>
+    <div className="min-h-screen relative bg-gradient-to-br from-[#4D2DB7] via-[#341A8C] to-[#130B2E] flex items-center justify-center p-5 sm:p-8">
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 architectural-grid pointer-events-none"
+      />
+
+      <div className="relative w-full max-w-md bg-white border border-white/20 border-t-[4px] border-t-[#E8B50D] p-8 sm:p-10 space-y-7 hero-reveal">
+        <div className="space-y-4">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2.5 text-[var(--ink-primary)]"
+          >
+            <span aria-hidden="true" className="w-3 h-3 bg-[#E8B50D] block" />
+            <span className="font-display font-bold tracking-[-0.03em] text-[1.125rem]">
+              Rizky Sendiko
+            </span>
+          </Link>
+
+          <div className="space-y-1.5">
+            <h1 className="type-heading text-[var(--ink-primary)]">Studio sign in</h1>
+            <p className="type-sm text-[var(--ink-muted)]">
+              Enter your passcode to manage portfolio projects, profile, and media.
+            </p>
+          </div>
         </div>
 
         {error && (
-          <div className="p-4 rounded-md bg-rose-950/50 border border-rose-500/30 text-rose-300 text-sm">
+          <div className="p-4 bg-rose-50 border-l-[3px] border-l-rose-700 text-rose-950 type-sm">
             {error}
           </div>
         )}
 
         {statusMsg && !error && (
-          <div className="p-4 rounded-md bg-emerald-950/50 border border-emerald-500/30 text-emerald-300 text-sm">
+          <div className="p-4 bg-[#F3F0FC] border-l-[3px] border-l-[#4D2DB7] text-[var(--ink-primary)] type-sm">
             {statusMsg}
           </div>
         )}
 
-        <form onSubmit={handleLogin} className="space-y-4">
+        <form onSubmit={handleLogin} className="space-y-5">
           <div className="space-y-2">
-            <label htmlFor="adminPasscode" className="block text-sm font-medium text-slate-300">
+            <label
+              htmlFor="adminPasscode"
+              className="block type-sm font-medium text-[var(--ink-primary)]"
+            >
               Passcode
             </label>
             <input
               id="adminPasscode"
               type="password"
               required
+              autoFocus
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-              className="w-full px-3 py-3 rounded-md bg-[#0a0b0d] border border-white/15 text-white placeholder-slate-500 focus:border-sky-400 focus:outline-none text-sm font-mono transition-colors"
+              placeholder="Enter passcode"
+              className="w-full px-4 py-3 bg-[var(--bg-canvas)] border border-[var(--border-hairline)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]/70 focus:border-[#4D2DB7] focus:bg-white focus:outline-none type-body transition-colors duration-200"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3 bg-white hover:bg-slate-200 text-[#0a0b0d] font-medium text-sm rounded-md transition-colors disabled:opacity-50 cursor-pointer"
+            className="w-full py-3.5 bg-[#4D2DB7] hover:bg-[#3A2093] text-white font-semibold type-body transition-colors duration-200 disabled:opacity-50 cursor-pointer"
           >
             {loading ? 'Signing in...' : 'Sign in'}
           </button>
         </form>
 
-        <div className="pt-4 border-t border-white/10">
-          <Link href="/" className="text-sm font-mono text-slate-400 hover:text-white transition-colors">
+        <div className="pt-5 border-t border-[var(--border-hairline)]">
+          <Link
+            href="/"
+            className="type-sm font-medium text-[var(--ink-muted)] hover:text-[#4D2DB7] transition-colors duration-200"
+          >
             ← Back to portfolio
           </Link>
         </div>

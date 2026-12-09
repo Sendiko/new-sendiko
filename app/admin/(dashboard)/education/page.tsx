@@ -64,8 +64,12 @@ export default function AdminEducationPage() {
       degree: edu.degree,
       fieldOfStudy: edu.fieldOfStudy,
       location: edu.location || '',
-      startDate: edu.startDate ? new Date(edu.startDate).toISOString().split('T')[0] : '',
-      endDate: edu.endDate ? new Date(edu.endDate).toISOString().split('T')[0] : '',
+      startDate: edu.startDate
+        ? new Date(edu.startDate).toISOString().split('T')[0]
+        : '',
+      endDate: edu.endDate
+        ? new Date(edu.endDate).toISOString().split('T')[0]
+        : '',
       isCurrent: edu.isCurrent,
       grade: edu.grade || '',
       description: edu.description || '',
@@ -108,22 +112,23 @@ export default function AdminEducationPage() {
   };
 
   const inputClass =
-    'w-full px-3 py-2 rounded-md bg-[#0a0b0d] border border-white/15 text-white placeholder-slate-500 text-sm focus:border-sky-400 focus:outline-none transition-colors';
+    'w-full px-4 py-2.5 bg-[var(--bg-canvas)] border border-[var(--border-hairline)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]/70 type-body focus:border-[#4D2DB7] focus:bg-white focus:outline-none transition-colors duration-200';
 
   return (
-    <div className="space-y-6 max-w-5xl">
-      <div className="flex flex-wrap justify-between items-center gap-4">
-        <div className="space-y-1">
-          <h2 className="text-2xl font-bold text-white">Education</h2>
-          <p className="text-sm text-slate-400">
-            Manage degrees, universities, and grades.
+    <div className="space-y-8 max-w-5xl hero-reveal">
+      <div className="flex flex-wrap justify-between items-end gap-4 pb-6 border-b border-[var(--border-hairline)]">
+        <div className="space-y-1.5">
+          <h1 className="type-heading text-[var(--ink-primary)]">Education</h1>
+          <p className="type-body text-[var(--ink-muted)]">
+            Manage degrees, universities, and academic standing.
           </p>
         </div>
 
         {!isEditing && (
           <button
+            type="button"
             onClick={openCreateForm}
-            className="px-4 py-2 bg-white hover:bg-slate-200 text-[#0a0b0d] font-medium text-sm rounded-md transition-colors cursor-pointer"
+            className="px-6 py-3 bg-[#4D2DB7] hover:bg-[#3A2093] text-white font-semibold type-sm transition-colors duration-200 cursor-pointer"
           >
             + Add education
           </button>
@@ -133,27 +138,42 @@ export default function AdminEducationPage() {
       {isEditing ? (
         <form
           onSubmit={handleSubmit}
-          className="bg-[#111318] p-6 sm:p-8 rounded-lg border border-white/10 space-y-6"
+          className="bg-white border border-[var(--border-hairline)] border-t-[3px] border-t-[#4D2DB7] p-6 sm:p-9 space-y-6"
         >
-          <h3 className="font-semibold text-lg text-white border-b border-white/10 pb-3">
-            {editingId ? 'Edit education' : 'Add education'}
-          </h3>
+          <div className="flex justify-between items-center border-b border-[var(--border-hairline)] pb-4">
+            <h2 className="font-display font-bold type-body text-[var(--ink-primary)]">
+              {editingId ? 'Edit education' : 'Add education'}
+            </h2>
+            <button
+              type="button"
+              onClick={() => setIsEditing(false)}
+              className="type-sm font-medium text-[var(--ink-muted)] hover:text-[var(--ink-primary)] cursor-pointer transition-colors duration-200"
+            >
+              Cancel
+            </button>
+          </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-slate-300">Institution</label>
+              <label className="block type-sm font-medium text-[var(--ink-primary)]">
+                Institution
+              </label>
               <input
                 type="text"
                 required
                 value={formData.institution}
-                onChange={(e) => setFormData({ ...formData, institution: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, institution: e.target.value })
+                }
                 placeholder="Telkom University"
                 className={inputClass}
               />
             </div>
 
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-slate-300">Degree</label>
+              <label className="block type-sm font-medium text-[var(--ink-primary)]">
+                Degree
+              </label>
               <input
                 type="text"
                 required
@@ -165,115 +185,145 @@ export default function AdminEducationPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-slate-300">Field of study</label>
+              <label className="block type-sm font-medium text-[var(--ink-primary)]">
+                Field of study
+              </label>
               <input
                 type="text"
                 required
                 value={formData.fieldOfStudy}
-                onChange={(e) => setFormData({ ...formData, fieldOfStudy: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, fieldOfStudy: e.target.value })
+                }
                 placeholder="Applied Software Engineering"
                 className={inputClass}
               />
             </div>
 
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-slate-300">Grade / GPA</label>
+              <label className="block type-sm font-medium text-[var(--ink-primary)]">
+                Grade / GPA
+              </label>
               <input
                 type="text"
                 value={formData.grade}
                 onChange={(e) => setFormData({ ...formData, grade: e.target.value })}
                 placeholder="GPA 3.71 / 4.00"
-                className={inputClass}
+                className={`${inputClass} tabular-nums`}
               />
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-slate-300">Start date</label>
+              <label className="block type-sm font-medium text-[var(--ink-primary)]">
+                Start date
+              </label>
               <input
                 type="date"
                 required
                 value={formData.startDate}
-                onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, startDate: e.target.value })
+                }
                 className={inputClass}
               />
             </div>
 
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-slate-300">End date</label>
+              <label className="block type-sm font-medium text-[var(--ink-primary)]">
+                End date
+              </label>
               <input
                 type="date"
                 value={formData.endDate}
-                onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, endDate: e.target.value })
+                }
                 className={inputClass}
               />
             </div>
           </div>
 
           <div className="space-y-2">
-            <label className="block text-sm font-medium text-slate-300">Description</label>
+            <label className="block type-sm font-medium text-[var(--ink-primary)]">
+              Description
+            </label>
             <textarea
               rows={3}
               value={formData.description}
-              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, description: e.target.value })
+              }
               className={inputClass}
             />
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-6 pt-2">
             <button
               type="submit"
-              className="px-6 py-3 bg-white hover:bg-slate-200 text-[#0a0b0d] rounded-md text-sm font-medium transition-colors cursor-pointer"
+              className="px-7 py-3.5 bg-[#4D2DB7] hover:bg-[#3A2093] text-white font-semibold type-body transition-colors duration-200 cursor-pointer"
             >
               {editingId ? 'Update' : 'Save'}
             </button>
             <button
               type="button"
               onClick={() => setIsEditing(false)}
-              className="px-4 py-3 text-slate-300 hover:text-white rounded-md text-sm border border-white/15 cursor-pointer"
+              className="type-sm font-medium text-[var(--ink-muted)] hover:text-[var(--ink-primary)] transition-colors duration-200 cursor-pointer"
             >
               Cancel
             </button>
           </div>
         </form>
       ) : (
-        <div className="space-y-4">
+        <div className="bg-white border border-[var(--border-hairline)] divide-y divide-[var(--border-hairline)]">
           {loading ? (
-            <div className="p-8 text-sm font-mono text-slate-400">Loading education...</div>
+            <div className="p-8 type-sm text-[var(--ink-muted)]">
+              Loading education...
+            </div>
+          ) : educations.length === 0 ? (
+            <div className="p-8 type-body text-[var(--ink-muted)]">
+              No education records added yet.
+            </div>
           ) : (
             educations.map((edu) => (
-              <div
+              <article
                 key={edu.id}
-                className="bg-[#111318] p-6 rounded-lg border border-white/10 flex flex-col sm:flex-row justify-between items-start gap-4"
+                className="p-6 sm:p-7 flex flex-col sm:flex-row justify-between items-start gap-6 hover:bg-[var(--bg-canvas)]/70 transition-colors duration-150"
               >
-                <div className="space-y-1">
-                  <p className="text-sm font-mono text-sky-400">{edu.institution}</p>
-                  <h3 className="font-semibold text-white text-base">
+                <div className="space-y-1.5">
+                  <p className="type-sm font-semibold text-[#4D2DB7]">
+                    {edu.institution}
+                  </p>
+                  <h2 className="font-display font-bold type-body text-[var(--ink-primary)]">
                     {edu.degree} in {edu.fieldOfStudy}
-                  </h3>
+                  </h2>
                   {edu.grade && (
-                    <p className="text-xs font-mono text-emerald-400">{edu.grade}</p>
+                    <p className="type-sm font-medium text-[var(--ink-muted)] tabular-nums">
+                      {edu.grade}
+                    </p>
                   )}
                 </div>
 
-                <div className="flex items-center gap-2 font-mono text-xs shrink-0">
+                <div className="flex items-center gap-4 type-sm shrink-0">
                   <button
+                    type="button"
                     onClick={() => openEditForm(edu)}
-                    className="px-3 py-1 bg-white/10 hover:bg-white/15 text-white rounded cursor-pointer"
+                    className="font-semibold text-[#4D2DB7] hover:text-[#24125E] transition-colors duration-200 cursor-pointer"
                   >
                     Edit
                   </button>
                   <button
+                    type="button"
                     onClick={() => handleDelete(edu.id)}
-                    className="px-3 py-1 bg-rose-950/50 hover:bg-rose-900/70 text-rose-300 rounded cursor-pointer"
+                    className="font-medium text-rose-700 hover:text-rose-900 transition-colors duration-200 cursor-pointer"
                   >
                     Delete
                   </button>
                 </div>
-              </div>
+              </article>
             ))
           )}
         </div>
