@@ -180,3 +180,22 @@ model Education {
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 }
+
+enum CvVisibility {
+  PUBLIC
+  UNLISTED
+  DRAFT
+}
+
+model Cv {
+  id         String       @id @default(uuid())
+  slug       String       @unique
+  title      String
+  visibility CvVisibility @default(DRAFT)
+  isDefault  Boolean      @default(false)
+  content    Json
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+
+  @@index([visibility, isDefault])
+}
