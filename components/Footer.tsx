@@ -63,6 +63,14 @@ export default async function Footer() {
               </li>
               <li>
                 <Link
+                  href="/cv"
+                  className="hover:text-[#E8B50D] transition-colors duration-200"
+                >
+                  CV
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/contact"
                   className="hover:text-[#E8B50D] transition-colors duration-200"
                 >

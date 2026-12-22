@@ -11,8 +11,9 @@ interface PublicShellProps {
 export default function PublicShell({ children, footer }: PublicShellProps) {
   const pathname = usePathname();
   const isAdmin = pathname.startsWith('/admin');
+  const isCvRoute = pathname === '/cv' || pathname.startsWith('/cv/');
 
-  if (isAdmin) {
+  if (isAdmin || isCvRoute) {
     return <main className="flex-1">{children}</main>;
   }
 

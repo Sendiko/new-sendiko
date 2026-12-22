@@ -8,6 +8,7 @@ const NAV_ITEMS = [
   { name: 'Home', href: '/' },
   { name: 'Projects', href: '/projects' },
   { name: 'Skills & experience', href: '/skills' },
+  { name: 'CV', href: '/cv' },
   { name: 'Contact', href: '/contact' },
 ];
 
