@@ -154,6 +154,8 @@ export default function PortfolioCherryPicker(props: PortfolioCherryPickerProps)
         proj.title.toLowerCase().includes(q) ||
         proj.tagline.toLowerCase().includes(q) ||
         proj.description.toLowerCase().includes(q) ||
+        (proj.challenge || '').toLowerCase().includes(q) ||
+        (proj.solution || '').toLowerCase().includes(q) ||
         (proj.skills || []).some((s) => s.skill.name.toLowerCase().includes(q))
     );
   }, [projects, query]);
@@ -401,7 +403,19 @@ export default function PortfolioCherryPicker(props: PortfolioCherryPickerProps)
                 const tech = (proj.skills || [])
                   .map((s) => s.skill.name)
                   .join(', ');
+                const hasChallenge = Boolean(proj.challenge?.trim());
+                const hasSolution = Boolean(proj.solution?.trim());
                 const featureCount = proj.features?.length || 0;
+                const bulletSummary =
+                  hasChallenge && hasSolution
+                    ? 'Challenge & Solution bullets'
+                    : hasChallenge
+                      ? 'Challenge bullet'
+                      : hasSolution
+                        ? 'Solution bullet'
+                        : featureCount > 0
+                          ? `${featureCount} feature highlights`
+                          : '';
                 return (
                   <label
                     key={proj.id}
@@ -433,9 +447,7 @@ export default function PortfolioCherryPicker(props: PortfolioCherryPickerProps)
                       </p>
                       <p className="text-xs text-[var(--ink-muted)]">
                         {tech || 'No linked skills'}
-                        {featureCount > 0
-                          ? ` · ${featureCount} feature highlights`
-                          : ''}
+                        {bulletSummary ? ` · ${bulletSummary}` : ''}
                       </p>
                     </div>
                   </label>

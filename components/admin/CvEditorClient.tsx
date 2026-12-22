@@ -361,7 +361,17 @@ export default function CvEditorClient({ initialCv }: CvEditorClientProps) {
       const synced = mapPortfolioProjectToCv(json.data, item.id);
       updateContent((prev) => ({
         ...prev,
-        projects: prev.projects.map((p) => (p.id === item.id ? synced : p)),
+        projects: prev.projects.map((p) =>
+          p.id === item.id
+            ? {
+                ...synced,
+                highlights:
+                  item.highlights.length > 0
+                    ? item.highlights
+                    : synced.highlights,
+              }
+            : p
+        ),
       }));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Re-sync failed');
@@ -1330,6 +1340,8 @@ export default function CvEditorClient({ initialCv }: CvEditorClientProps) {
                               url: '',
                               techStack: '',
                               description: '',
+                              challenge: '',
+                              solution: '',
                               highlights: [],
                             },
                           ],
@@ -1543,9 +1555,55 @@ export default function CvEditorClient({ initialCv }: CvEditorClientProps) {
                         />
                       </div>
 
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div className="space-y-1">
+                          <label className={labelClass}>
+                            Challenge / Problem (1 bullet, optional)
+                          </label>
+                          <textarea
+                            rows={3}
+                            value={proj.challenge}
+                            onChange={(e) =>
+                              updateContent((prev) => ({
+                                ...prev,
+                                projects: prev.projects.map((p) =>
+                                  p.id === proj.id
+                                    ? { ...p, challenge: e.target.value }
+                                    : p
+                                ),
+                              }))
+                            }
+                            placeholder="Imported from 'The challenge'. Renders as one bullet point..."
+                            className={`${inputClass} resize-y`}
+                          />
+                        </div>
+
+                        <div className="space-y-1">
+                          <label className={labelClass}>
+                            Solution (1 bullet, optional)
+                          </label>
+                          <textarea
+                            rows={3}
+                            value={proj.solution}
+                            onChange={(e) =>
+                              updateContent((prev) => ({
+                                ...prev,
+                                projects: prev.projects.map((p) =>
+                                  p.id === proj.id
+                                    ? { ...p, solution: e.target.value }
+                                    : p
+                                ),
+                              }))
+                            }
+                            placeholder="Imported from 'The solution'. Renders as one bullet point..."
+                            className={`${inputClass} resize-y`}
+                          />
+                        </div>
+                      </div>
+
                       <div className="space-y-1">
                         <label className={labelClass}>
-                          Highlights (one bullet per line)
+                          Additional Details / Highlights (one bullet per line)
                         </label>
                         <LinesTextarea
                           rows={3}
@@ -1558,6 +1616,7 @@ export default function CvEditorClient({ initialCv }: CvEditorClientProps) {
                               ),
                             }))
                           }
+                          placeholder="Add further details, impact metrics, or extra bullet points (one per line)..."
                           className={`${inputClass} resize-y`}
                         />
                       </div>
