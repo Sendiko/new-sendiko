@@ -14,14 +14,18 @@ import type {
   CvSectionKey,
   CvSkillGroup,
   CvVisibilityValue,
+  PortfolioEducationSource,
   PortfolioExperienceSource,
   PortfolioProjectSource,
+  PortfolioSkillCategorySource,
 } from '@/lib/cv';
 import {
   SECTION_LABELS,
   createClientId,
+  mapPortfolioEducationToCv,
   mapPortfolioExperienceToCv,
   mapPortfolioProjectToCv,
+  mapPortfolioSkillCategoryToCv,
   sanitizeSlug,
 } from '@/lib/cv';
 import CvDocument from '@/components/cv/CvDocument';
@@ -162,9 +166,9 @@ export default function CvEditorClient({ initialCv }: CvEditorClientProps) {
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const [pickerMode, setPickerMode] = useState<'experience' | 'projects' | null>(
-    null
-  );
+  const [pickerMode, setPickerMode] = useState<
+    'experience' | 'projects' | 'skills' | 'education' | null
+  >(null);
   const [resyncingId, setResyncingId] = useState<string | null>(null);
 
   const markDirty = () => {
@@ -247,6 +251,77 @@ export default function CvEditorClient({ initialCv }: CvEditorClientProps) {
       ...prev,
       projects: [...prev.projects, ...mapped],
     }));
+  };
+
+  const handleImportSkillGroups = (groups: CvSkillGroup[]) => {
+    updateContent((prev) => ({
+      ...prev,
+      skillGroups: [...prev.skillGroups, ...groups],
+    }));
+  };
+
+  const handleImportEducation = (items: PortfolioEducationSource[]) => {
+    const mapped = items.map((ed) => mapPortfolioEducationToCv(ed));
+    updateContent((prev) => ({
+      ...prev,
+      education: [...prev.education, ...mapped],
+    }));
+  };
+
+  const handleResyncSkillGroup = async (group: CvSkillGroup) => {
+    if (!group.sourceId) return;
+    setResyncingId(group.id);
+    setError(null);
+    try {
+      const res = await fetch('/api/skills');
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Failed to fetch skills');
+      const found = (json.data || []).find(
+        (c: PortfolioSkillCategorySource) => c.id === group.sourceId
+      );
+      if (!found) {
+        throw new Error('Original portfolio skill category was not found.');
+      }
+      const synced = mapPortfolioSkillCategoryToCv(found, undefined, group.id);
+      updateContent((prev) => ({
+        ...prev,
+        skillGroups: prev.skillGroups.map((g) =>
+          g.id === group.id ? synced : g
+        ),
+      }));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Re-sync failed');
+    } finally {
+      setResyncingId(null);
+    }
+  };
+
+  const handleResyncEducation = async (ed: CvEducationItem) => {
+    if (!ed.sourceId) return;
+    setResyncingId(ed.id);
+    setError(null);
+    try {
+      const res = await fetch('/api/education');
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Failed to fetch education');
+      const found = (json.data || []).find(
+        (item: PortfolioEducationSource) => item.id === ed.sourceId
+      );
+      if (!found) {
+        throw new Error('Original portfolio education record was not found.');
+      }
+      const synced = mapPortfolioEducationToCv(found, ed.id);
+      updateContent((prev) => ({
+        ...prev,
+        education: prev.education.map((item) =>
+          item.id === ed.id ? synced : item
+        ),
+      }));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Re-sync failed');
+    } finally {
+      setResyncingId(null);
+    }
   };
 
   const handleResyncExperience = async (item: CvExperienceItem) => {
@@ -1067,31 +1142,42 @@ export default function CvEditorClient({ initialCv }: CvEditorClientProps) {
                       Technical Skills ({content.skillGroups.length})
                     </h2>
                     <p className="text-xs text-[var(--ink-muted)]">
-                      Group skills by category for clean ATS parsing (e.g.
-                      Languages, Android, Architecture).
+                      Cherry-pick categories or individual skills from your
+                      portfolio, or create custom groups.
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      updateContent((prev) => ({
-                        ...prev,
-                        skillGroups: [
-                          ...prev.skillGroups,
-                          { id: createClientId(), category: '', items: [] },
-                        ],
-                      }))
-                    }
-                    className="px-3.5 py-2 bg-[#4D2DB7] hover:bg-[#3A2093] text-white text-xs font-semibold transition-colors duration-200 cursor-pointer"
-                  >
-                    + Add Skill Group
-                  </button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setPickerMode('skills')}
+                      className="px-3.5 py-2 bg-[#E8B50D] hover:bg-[#F3C42B] text-[#120F1D] text-xs font-semibold transition-colors duration-200 cursor-pointer"
+                    >
+                      Cherry-pick from Portfolio
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateContent((prev) => ({
+                          ...prev,
+                          skillGroups: [
+                            ...prev.skillGroups,
+                            { id: createClientId(), category: '', items: [] },
+                          ],
+                        }))
+                      }
+                      className="px-3.5 py-2 bg-[#4D2DB7] hover:bg-[#3A2093] text-white text-xs font-semibold transition-colors duration-200 cursor-pointer"
+                    >
+                      + Add Skill Group
+                    </button>
+                  </div>
                 </div>
 
                 {content.skillGroups.length === 0 ? (
                   <div className="bg-white border border-[var(--border-hairline)] p-8 text-center">
                     <p className="type-sm text-[var(--ink-muted)]">
-                      No skill groups yet. Click <strong>+ Add Skill Group</strong>.
+                      No skill groups yet. Use{' '}
+                      <strong>Cherry-pick from Portfolio</strong> or{' '}
+                      <strong>+ Add Skill Group</strong>.
                     </p>
                   </div>
                 ) : (
@@ -1100,11 +1186,28 @@ export default function CvEditorClient({ initialCv }: CvEditorClientProps) {
                       key={group.id}
                       className="bg-white border border-[var(--border-hairline)] p-5 space-y-3.5"
                     >
-                      <div className="flex items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-2.5">
-                        <span className="font-display font-bold type-sm text-[var(--ink-primary)]">
-                          {group.category || `Skill Group #${idx + 1}`}
-                        </span>
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-2.5">
+                        <div className="flex items-center gap-2">
+                          <span className="font-display font-bold type-sm text-[var(--ink-primary)]">
+                            {group.category || `Skill Group #${idx + 1}`}
+                          </span>
+                          {group.sourceId ? (
+                            <span className="px-1.5 py-0.5 text-[11px] font-semibold bg-[#F3F0FC] text-[#4D2DB7] border border-[#4D2DB7]/25">
+                              From Portfolio
+                            </span>
+                          ) : null}
+                        </div>
                         <div className="flex items-center gap-2.5 text-xs">
+                          {group.sourceId ? (
+                            <button
+                              type="button"
+                              disabled={resyncingId === group.id}
+                              onClick={() => void handleResyncSkillGroup(group)}
+                              className="font-semibold text-[#4D2DB7] hover:text-[#24125E] disabled:opacity-50 cursor-pointer"
+                            >
+                              {resyncingId === group.id ? 'Syncing...' : 'Re-sync'}
+                            </button>
+                          ) : null}
                           <button
                             type="button"
                             disabled={idx === 0}
@@ -1473,41 +1576,53 @@ export default function CvEditorClient({ initialCv }: CvEditorClientProps) {
                       Education ({content.education.length})
                     </h2>
                     <p className="text-xs text-[var(--ink-muted)]">
-                      Add degrees, universities, graduation dates, and honors.
+                      Cherry-pick education records from your portfolio or add
+                      custom entries.
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      updateContent((prev) => ({
-                        ...prev,
-                        education: [
-                          ...prev.education,
-                          {
-                            id: createClientId(),
-                            institution: '',
-                            degree: '',
-                            fieldOfStudy: '',
-                            location: '',
-                            startDate: '',
-                            endDate: '',
-                            isCurrent: false,
-                            gpa: '',
-                            highlights: [],
-                          },
-                        ],
-                      }))
-                    }
-                    className="px-3.5 py-2 bg-[#4D2DB7] hover:bg-[#3A2093] text-white text-xs font-semibold transition-colors duration-200 cursor-pointer"
-                  >
-                    + Add Education
-                  </button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setPickerMode('education')}
+                      className="px-3.5 py-2 bg-[#E8B50D] hover:bg-[#F3C42B] text-[#120F1D] text-xs font-semibold transition-colors duration-200 cursor-pointer"
+                    >
+                      Cherry-pick from Portfolio
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateContent((prev) => ({
+                          ...prev,
+                          education: [
+                            ...prev.education,
+                            {
+                              id: createClientId(),
+                              institution: '',
+                              degree: '',
+                              fieldOfStudy: '',
+                              location: '',
+                              startDate: '',
+                              endDate: '',
+                              isCurrent: false,
+                              gpa: '',
+                              highlights: [],
+                            },
+                          ],
+                        }))
+                      }
+                      className="px-3.5 py-2 bg-[#4D2DB7] hover:bg-[#3A2093] text-white text-xs font-semibold transition-colors duration-200 cursor-pointer"
+                    >
+                      + Add Education
+                    </button>
+                  </div>
                 </div>
 
                 {content.education.length === 0 ? (
                   <div className="bg-white border border-[var(--border-hairline)] p-8 text-center">
                     <p className="type-sm text-[var(--ink-muted)]">
-                      No education entries yet. Click <strong>+ Add Education</strong>.
+                      No education entries yet. Use{' '}
+                      <strong>Cherry-pick from Portfolio</strong> or{' '}
+                      <strong>+ Add Education</strong>.
                     </p>
                   </div>
                 ) : (
@@ -1516,11 +1631,28 @@ export default function CvEditorClient({ initialCv }: CvEditorClientProps) {
                       key={ed.id}
                       className="bg-white border border-[var(--border-hairline)] p-5 space-y-4"
                     >
-                      <div className="flex items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-3">
-                        <span className="font-display font-bold type-sm text-[var(--ink-primary)]">
-                          {ed.institution || `Education #${idx + 1}`}
-                        </span>
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-3">
+                        <div className="flex items-center gap-2">
+                          <span className="font-display font-bold type-sm text-[var(--ink-primary)]">
+                            {ed.institution || `Education #${idx + 1}`}
+                          </span>
+                          {ed.sourceId ? (
+                            <span className="px-1.5 py-0.5 text-[11px] font-semibold bg-[#F3F0FC] text-[#4D2DB7] border border-[#4D2DB7]/25">
+                              From Portfolio
+                            </span>
+                          ) : null}
+                        </div>
                         <div className="flex items-center gap-2.5 text-xs">
+                          {ed.sourceId ? (
+                            <button
+                              type="button"
+                              disabled={resyncingId === ed.id}
+                              onClick={() => void handleResyncEducation(ed)}
+                              className="font-semibold text-[#4D2DB7] hover:text-[#24125E] disabled:opacity-50 cursor-pointer"
+                            >
+                              {resyncingId === ed.id ? 'Syncing...' : 'Re-sync'}
+                            </button>
+                          ) : null}
                           <button
                             type="button"
                             disabled={idx === 0}
@@ -2322,6 +2454,28 @@ export default function CvEditorClient({ initialCv }: CvEditorClientProps) {
             .map((p) => p.sourceId)
             .filter((id): id is string => Boolean(id))}
           onImport={handleImportProjects}
+          onClose={() => setPickerMode(null)}
+        />
+      ) : null}
+
+      {pickerMode === 'skills' ? (
+        <PortfolioCherryPicker
+          mode="skills"
+          existingSourceIds={content.skillGroups
+            .map((g) => g.sourceId)
+            .filter((id): id is string => Boolean(id))}
+          onImport={handleImportSkillGroups}
+          onClose={() => setPickerMode(null)}
+        />
+      ) : null}
+
+      {pickerMode === 'education' ? (
+        <PortfolioCherryPicker
+          mode="education"
+          existingSourceIds={content.education
+            .map((ed) => ed.sourceId)
+            .filter((id): id is string => Boolean(id))}
+          onImport={handleImportEducation}
           onClose={() => setPickerMode(null)}
         />
       ) : null}

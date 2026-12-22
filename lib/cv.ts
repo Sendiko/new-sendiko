@@ -66,6 +66,7 @@ export interface CvExperienceItem {
 
 export interface CvSkillGroup {
   id: string;
+  sourceId?: string;
   category: string;
   items: string[];
 }
@@ -84,6 +85,7 @@ export interface CvProjectItem {
 
 export interface CvEducationItem {
   id: string;
+  sourceId?: string;
   institution: string;
   degree: string;
   fieldOfStudy: string;
@@ -176,6 +178,31 @@ export interface PortfolioProjectSource {
   createdAt?: string;
   features?: { id: string; title: string; description: string }[];
   skills?: { skill: { id: string; name: string } }[];
+}
+
+export interface PortfolioSkillCategorySource {
+  id: string;
+  name: string;
+  order?: number;
+  skills: {
+    id: string;
+    name: string;
+    yearsOfExp?: number | null;
+    featured?: boolean;
+  }[];
+}
+
+export interface PortfolioEducationSource {
+  id: string;
+  institution: string;
+  degree: string;
+  fieldOfStudy: string;
+  location?: string | null;
+  startDate: string;
+  endDate?: string | null;
+  isCurrent: boolean;
+  description?: string | null;
+  grade?: string | null;
 }
 
 export function createClientId(): string {
@@ -312,6 +339,7 @@ export function normalizeCvContent(raw: unknown): CvContent {
         const obj = asRecord(entry);
         return {
           id: asOptionalString(obj.id) || createClientId(),
+          sourceId: asOptionalString(obj.sourceId),
           category: asString(obj.category),
           items: asStringArray(obj.items),
         };
@@ -340,6 +368,7 @@ export function normalizeCvContent(raw: unknown): CvContent {
         const obj = asRecord(entry);
         return {
           id: asOptionalString(obj.id) || createClientId(),
+          sourceId: asOptionalString(obj.sourceId),
           institution: asString(obj.institution),
           degree: asString(obj.degree),
           fieldOfStudy: asString(obj.fieldOfStudy),
@@ -506,6 +535,50 @@ export function mapPortfolioProjectToCv(
     url: bestUrl,
     techStack,
     description: project.description || project.tagline || '',
+    highlights,
+  };
+}
+
+export function mapPortfolioSkillCategoryToCv(
+  category: PortfolioSkillCategorySource,
+  selectedSkillIds?: Set<string>,
+  existingId?: string
+): CvSkillGroup {
+  const skills = Array.isArray(category.skills) ? category.skills : [];
+  const chosen = selectedSkillIds
+    ? skills.filter((s) => selectedSkillIds.has(s.id))
+    : skills;
+
+  return {
+    id: existingId || createClientId(),
+    sourceId: category.id,
+    category: category.name || '',
+    items: chosen.map((s) => s.name.trim()).filter(Boolean),
+  };
+}
+
+export function mapPortfolioEducationToCv(
+  ed: PortfolioEducationSource,
+  existingId?: string
+): CvEducationItem {
+  const highlights = ed.description
+    ? ed.description
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean)
+    : [];
+
+  return {
+    id: existingId || createClientId(),
+    sourceId: ed.id,
+    institution: ed.institution || '',
+    degree: ed.degree || '',
+    fieldOfStudy: ed.fieldOfStudy || '',
+    location: ed.location || '',
+    startDate: formatPortfolioDate(ed.startDate),
+    endDate: ed.isCurrent ? '' : formatPortfolioDate(ed.endDate),
+    isCurrent: Boolean(ed.isCurrent),
+    gpa: ed.grade || '',
     highlights,
   };
 }
