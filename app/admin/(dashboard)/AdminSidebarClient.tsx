@@ -11,6 +11,7 @@ const NAV_ITEMS = [
   { name: 'Skills', href: '/admin/skills' },
   { name: 'Experience', href: '/admin/experiences' },
   { name: 'Education', href: '/admin/education' },
+  { name: 'CV Maker', href: '/admin/cvs' },
   { name: 'Storage', href: '/admin/storage' },
   { name: 'Messages', href: '/admin/messages' },
 ];
@@ -34,7 +35,11 @@ export default function AdminSidebarClient({
   };
 
   const currentSection =
-    NAV_ITEMS.find((item) => item.href === pathname)?.name || 'Studio Admin';
+    NAV_ITEMS.find(
+      (item) =>
+        pathname === item.href ||
+        (item.href !== '/admin' && pathname.startsWith(`${item.href}/`))
+    )?.name || 'Studio Admin';
 
   return (
     <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--ink-primary)] flex flex-col md:flex-row">
@@ -76,7 +81,9 @@ export default function AdminSidebarClient({
             aria-label="Admin navigation"
           >
             {NAV_ITEMS.map((item) => {
-              const isActive = pathname === item.href;
+              const isActive =
+                pathname === item.href ||
+                (item.href !== '/admin' && pathname.startsWith(`${item.href}/`));
               return (
                 <Link
                   key={item.href}
