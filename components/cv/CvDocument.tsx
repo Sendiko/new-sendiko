@@ -19,6 +19,37 @@ function formatDateRange(
   return '';
 }
 
+function renderLabeledProjectBullet(
+  defaultLabel: 'Challenge' | 'Solution',
+  rawText: string
+) {
+  const cleaned = rawText.replace(/\s+/g, ' ').trim();
+  const prefixPattern =
+    defaultLabel === 'Challenge'
+      ? /^(challenge|problem)\s*:\s*(.*)$/i
+      : /^(solution)\s*:\s*(.*)$/i;
+  const match = cleaned.match(prefixPattern);
+
+  if (match) {
+    const label =
+      match[1].charAt(0).toUpperCase() + match[1].slice(1).toLowerCase();
+    const rest = match[2].trim();
+    return (
+      <>
+        <strong className="font-semibold text-[#111111]">{label}:</strong>
+        {rest ? ` ${rest}` : ''}
+      </>
+    );
+  }
+
+  return (
+    <>
+      <strong className="font-semibold text-[#111111]">{defaultLabel}:</strong>{' '}
+      {cleaned}
+    </>
+  );
+}
+
 export default function CvDocument({
   content,
   previewEmptyHint = false,
@@ -198,7 +229,11 @@ export default function CvDocument({
       case 'projects': {
         const items = content.projects.filter(
           (p) =>
-            p.name.trim() || p.description.trim() || p.highlights.length > 0
+            p.name.trim() ||
+            p.description.trim() ||
+            p.challenge.trim() ||
+            p.solution.trim() ||
+            p.highlights.length > 0
         );
         if (items.length === 0) return null;
 
@@ -206,64 +241,89 @@ export default function CvDocument({
           <section key="projects" className="cv-section">
             <h2 className="cv-section-heading">Projects</h2>
             <div className="space-y-3.5">
-              {items.map((proj) => (
-                <div key={proj.id} className="cv-entry space-y-1">
-                  <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
-                    <div className="flex flex-wrap items-baseline gap-x-2">
-                      <h3 className="text-[10.75pt] font-bold text-[#111111] leading-snug">
-                        {proj.name || 'Project'}
-                      </h3>
-                      {proj.role.trim() ? (
-                        <span className="text-[9.5pt] font-medium text-[#444444]">
-                          | {proj.role.trim()}
+              {items.map((proj) => {
+                const challengeText = proj.challenge.replace(/\s+/g, ' ').trim();
+                const solutionText = proj.solution.replace(/\s+/g, ' ').trim();
+                const hasBullets =
+                  Boolean(challengeText) ||
+                  Boolean(solutionText) ||
+                  proj.highlights.length > 0;
+
+                return (
+                  <div key={proj.id} className="cv-entry space-y-1">
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
+                      <div className="flex flex-wrap items-baseline gap-x-2">
+                        <h3 className="text-[10.75pt] font-bold text-[#111111] leading-snug">
+                          {proj.name || 'Project'}
+                        </h3>
+                        {proj.role.trim() ? (
+                          <span className="text-[9.5pt] font-medium text-[#444444]">
+                            | {proj.role.trim()}
+                          </span>
+                        ) : null}
+                      </div>
+                      {proj.date.trim() ? (
+                        <span className="text-[9.5pt] font-medium text-[#444444] tabular-nums shrink-0">
+                          {proj.date.trim()}
                         </span>
                       ) : null}
                     </div>
-                    {proj.date.trim() ? (
-                      <span className="text-[9.5pt] font-medium text-[#444444] tabular-nums shrink-0">
-                        {proj.date.trim()}
-                      </span>
+
+                    {(proj.techStack.trim() || proj.url.trim()) ? (
+                      <p className="text-[9.5pt] text-[#444444] flex flex-wrap gap-x-3 gap-y-0.5">
+                        {proj.techStack.trim() ? (
+                          <span>
+                            <strong className="font-semibold text-[#222222]">
+                              Tech:
+                            </strong>{' '}
+                            {proj.techStack.trim()}
+                          </span>
+                        ) : null}
+                        {proj.url.trim() ? (
+                          <a
+                            href={normalizeExternalHref(proj.url)}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="underline decoration-[#999999] underline-offset-2 text-[#111111]"
+                          >
+                            {formatDisplayUrl(proj.url)}
+                          </a>
+                        ) : null}
+                      </p>
+                    ) : null}
+
+                    {proj.description.trim() ? (
+                      <p className="text-[10pt] leading-[1.48] text-[#222222] whitespace-pre-line">
+                        {proj.description.trim()}
+                      </p>
+                    ) : null}
+
+                    {hasBullets ? (
+                      <ul className="list-disc pl-4 space-y-1 pt-0.5 text-[10pt] leading-[1.48] text-[#222222]">
+                        {challengeText ? (
+                          <li key={`${proj.id}-challenge`}>
+                            {renderLabeledProjectBullet(
+                              'Challenge',
+                              challengeText
+                            )}
+                          </li>
+                        ) : null}
+                        {solutionText ? (
+                          <li key={`${proj.id}-solution`}>
+                            {renderLabeledProjectBullet(
+                              'Solution',
+                              solutionText
+                            )}
+                          </li>
+                        ) : null}
+                        {proj.highlights.map((bullet, idx) => (
+                          <li key={`${proj.id}-h-${idx}`}>{bullet}</li>
+                        ))}
+                      </ul>
                     ) : null}
                   </div>
-
-                  {(proj.techStack.trim() || proj.url.trim()) ? (
-                    <p className="text-[9.5pt] text-[#444444] flex flex-wrap gap-x-3 gap-y-0.5">
-                      {proj.techStack.trim() ? (
-                        <span>
-                          <strong className="font-semibold text-[#222222]">
-                            Tech:
-                          </strong>{' '}
-                          {proj.techStack.trim()}
-                        </span>
-                      ) : null}
-                      {proj.url.trim() ? (
-                        <a
-                          href={normalizeExternalHref(proj.url)}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="underline decoration-[#999999] underline-offset-2 text-[#111111]"
-                        >
-                          {formatDisplayUrl(proj.url)}
-                        </a>
-                      ) : null}
-                    </p>
-                  ) : null}
-
-                  {proj.description.trim() ? (
-                    <p className="text-[10pt] leading-[1.48] text-[#222222] whitespace-pre-line">
-                      {proj.description.trim()}
-                    </p>
-                  ) : null}
-
-                  {proj.highlights.length > 0 ? (
-                    <ul className="list-disc pl-4 space-y-1 pt-0.5 text-[10pt] leading-[1.48] text-[#222222]">
-                      {proj.highlights.map((bullet, idx) => (
-                        <li key={`${proj.id}-h-${idx}`}>{bullet}</li>
-                      ))}
-                    </ul>
-                  ) : null}
-                </div>
-              ))}
+                );
+              })}
             </div>
           </section>
         );

@@ -80,6 +80,8 @@ export interface CvProjectItem {
   url: string;
   techStack: string;
   description: string;
+  challenge: string;
+  solution: string;
   highlights: string[];
 }
 
@@ -170,6 +172,8 @@ export interface PortfolioProjectSource {
   tagline: string;
   description: string;
   longDescription?: string | null;
+  challenge?: string | null;
+  solution?: string | null;
   architecture?: string | null;
   playStoreUrl?: string | null;
   appStoreUrl?: string | null;
@@ -358,6 +362,8 @@ export function normalizeCvContent(raw: unknown): CvContent {
           url: asString(obj.url),
           techStack: asString(obj.techStack),
           description: asString(obj.description),
+          challenge: asString(obj.challenge),
+          solution: asString(obj.solution),
           highlights: asStringArray(obj.highlights),
         };
       })
@@ -497,6 +503,10 @@ export function mapPortfolioExperienceToCv(
   };
 }
 
+function collapseBulletText(value?: string | null): string {
+  return (value || '').replace(/\s+/g, ' ').trim();
+}
+
 export function mapPortfolioProjectToCv(
   project: PortfolioProjectSource,
   existingId?: string
@@ -515,16 +525,22 @@ export function mapPortfolioProjectToCv(
         .join(', ')
     : '';
 
-  const highlights = Array.isArray(project.features)
-    ? project.features
-        .map((f) => {
-          const title = f.title?.trim();
-          const desc = f.description?.trim();
-          if (title && desc) return `${title}: ${desc}`;
-          return title || desc || '';
-        })
-        .filter(Boolean)
-    : [];
+  const challenge = collapseBulletText(project.challenge);
+  const solution = collapseBulletText(project.solution);
+
+  // Import problem/challenge and solution as their own single bullet points.
+  // Keep additional highlights clean for manual details unless neither exists.
+  const highlights =
+    !challenge && !solution && Array.isArray(project.features)
+      ? project.features
+          .map((f) => {
+            const title = f.title?.trim();
+            const desc = f.description?.trim();
+            if (title && desc) return `${title}: ${desc}`;
+            return title || desc || '';
+          })
+          .filter(Boolean)
+      : [];
 
   return {
     id: existingId || createClientId(),
@@ -535,6 +551,8 @@ export function mapPortfolioProjectToCv(
     url: bestUrl,
     techStack,
     description: project.description || project.tagline || '',
+    challenge,
+    solution,
     highlights,
   };
 }
