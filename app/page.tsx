@@ -4,6 +4,8 @@ import { safeQuery } from '@/lib/safe-prisma';
 import ProjectCard from '@/components/ProjectCard';
 import SkillCard from '@/components/SkillCard';
 import Reveal from '@/components/Reveal';
+import JsonLd from '@/components/JsonLd';
+import { SITE_DESCRIPTION, getSiteUrl, toAbsoluteUrl } from '@/lib/site';
 
 export const dynamic = 'force-dynamic';
 
@@ -76,9 +78,49 @@ export default async function HomePage() {
   const displayName = profile?.name || 'Rizky Sendiko';
   const leadProject = featuredProjects[0];
   const secondaryProjects = featuredProjects.slice(1);
+  const siteUrl = getSiteUrl();
+  const sameAs = [profile?.githubUrl, profile?.linkedinUrl, profile?.twitterUrl].filter(
+    (url): url is string => Boolean(url)
+  );
+  const knowsAbout = Array.from(
+    new Set(
+      skillCategories.flatMap((category) => category.skills.map((skill) => skill.name))
+    )
+  ).slice(0, 20);
+
+  const structuredData = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Person',
+      name: displayName,
+      url: siteUrl,
+      jobTitle: profile?.headline || 'The Kotlin Specialist',
+      description: profile?.bio || SITE_DESCRIPTION,
+      ...(profile?.avatarUrl ? { image: toAbsoluteUrl(profile.avatarUrl) } : {}),
+      ...(profile?.email ? { email: `mailto:${profile.email}` } : {}),
+      address: {
+        '@type': 'PostalAddress',
+        addressLocality: profile?.location || 'Bandung, Indonesia',
+      },
+      ...(sameAs.length > 0 ? { sameAs } : {}),
+      ...(knowsAbout.length > 0 ? { knowsAbout } : {}),
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: `${displayName} | The Kotlin Specialist`,
+      url: siteUrl,
+      description: SITE_DESCRIPTION,
+      author: {
+        '@type': 'Person',
+        name: displayName,
+      },
+    },
+  ];
 
   return (
     <div className="pb-28">
+      <JsonLd data={structuredData} />
       {/* 1. Full-Bleed Chromatic Hero bleeding to y = 0 behind borderless Navbar */}
       <section className="relative bg-gradient-to-br from-[#4D2DB7] via-[#341A8C] to-[#190C47] text-white pt-24 sm:pt-28 pb-12 lg:pb-14 overflow-x-clip">
         <div

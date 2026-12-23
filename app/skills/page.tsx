@@ -1,9 +1,25 @@
+import type { Metadata } from 'next';
 import prisma from '@/lib/prisma';
 import { safeQuery } from '@/lib/safe-prisma';
 import SkillCard from '@/components/SkillCard';
 import Reveal from '@/components/Reveal';
 
 export const dynamic = 'force-dynamic';
+
+export const metadata: Metadata = {
+  title: 'Skills, Experience & Education',
+  description:
+    'Kotlin specialization, Android and Jetpack Compose engineering stack, career history, and academic background of Rizky Sendiko.',
+  alternates: {
+    canonical: '/skills',
+  },
+  openGraph: {
+    title: 'Skills, Experience & Education | Rizky Sendiko',
+    description:
+      'Kotlin specialization, Android and Jetpack Compose engineering stack, career history, and academic background.',
+    url: '/skills',
+  },
+};
 
 function formatMonthYear(date: Date) {
   return new Date(date).toLocaleDateString('en-US', {

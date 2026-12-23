@@ -45,6 +45,9 @@ export async function generateMetadata(): Promise<Metadata> {
     description:
       content.basics.summary.trim().slice(0, 160) ||
       `Curriculum Vitae of ${name}`,
+    alternates: {
+      canonical: '/cv',
+    },
     robots:
       cv.visibility === CvVisibility.UNLISTED
         ? { index: false, follow: false }

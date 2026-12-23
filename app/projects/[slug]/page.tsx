@@ -1,8 +1,12 @@
-import { notFound } from 'next/navigation';
+import { cache } from 'react';
+import type { Metadata } from 'next';
+import { notFound, permanentRedirect } from 'next/navigation';
 import Link from 'next/link';
 import prisma from '@/lib/prisma';
 import { safeQuery } from '@/lib/safe-prisma';
 import Reveal from '@/components/Reveal';
+import JsonLd from '@/components/JsonLd';
+import { SITE_NAME, getSiteUrl, toAbsoluteUrl } from '@/lib/site';
 
 export const dynamic = 'force-dynamic';
 
@@ -10,23 +14,8 @@ interface PageProps {
   params: Promise<{ slug: string }>;
 }
 
-const PLATFORM_LABELS: Record<'IOS' | 'ANDROID' | 'CROSS_PLATFORM', string> = {
-  IOS: 'iOS',
-  ANDROID: 'Android',
-  CROSS_PLATFORM: 'Cross-Platform',
-};
-
-const STATUS_LABELS: Record<string, string> = {
-  COMPLETED: 'Shipped',
-  IN_DEVELOPMENT: 'In development',
-  MAINTENANCE: 'Maintained',
-  ARCHIVED: 'Archived',
-};
-
-export default async function ProjectDetailPage({ params }: PageProps) {
-  const { slug } = await params;
-
-  const project = await safeQuery(
+const getProjectBySlugOrId = cache(async (slug: string) => {
+  return safeQuery(
     () =>
       prisma.project.findFirst({
         where: {
@@ -50,15 +39,140 @@ export default async function ProjectDetailPage({ params }: PageProps) {
       }),
     null
   );
+});
+
+const OPERATING_SYSTEMS: Record<'IOS' | 'ANDROID' | 'CROSS_PLATFORM', string> = {
+  IOS: 'iOS',
+  ANDROID: 'Android',
+  CROSS_PLATFORM: 'Android, iOS',
+};
+
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const project = await getProjectBySlugOrId(slug);
+
+  if (!project) {
+    return {
+      title: 'Project Not Found',
+      robots: { index: false, follow: false },
+    };
+  }
+
+  const description = (project.tagline || project.description).slice(0, 160);
+  const canonicalPath = `/projects/${project.slug}`;
+  const ogImages = project.coverImageUrl
+    ? [{ url: toAbsoluteUrl(project.coverImageUrl), alt: project.title }]
+    : undefined;
+
+  return {
+    title: project.title,
+    description,
+    alternates: {
+      canonical: canonicalPath,
+    },
+    openGraph: {
+      type: 'article',
+      title: `${project.title} | ${SITE_NAME}`,
+      description,
+      url: canonicalPath,
+      ...(ogImages ? { images: ogImages } : {}),
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${project.title} | ${SITE_NAME}`,
+      description,
+      ...(ogImages ? { images: ogImages.map((img) => img.url) } : {}),
+    },
+  };
+}
+
+const PLATFORM_LABELS: Record<'IOS' | 'ANDROID' | 'CROSS_PLATFORM', string> = {
+  IOS: 'iOS',
+  ANDROID: 'Android',
+  CROSS_PLATFORM: 'Cross-Platform',
+};
+
+const STATUS_LABELS: Record<string, string> = {
+  COMPLETED: 'Shipped',
+  IN_DEVELOPMENT: 'In development',
+  MAINTENANCE: 'Maintained',
+  ARCHIVED: 'Archived',
+};
+
+export default async function ProjectDetailPage({ params }: PageProps) {
+  const { slug } = await params;
+  const project = await getProjectBySlugOrId(slug);
 
   if (!project) {
     notFound();
+  }
+
+  if (slug !== project.slug) {
+    permanentRedirect(`/projects/${project.slug}`);
   }
 
   const platformLabel = PLATFORM_LABELS[project.platform];
   const statusLabel = project.status
     ? STATUS_LABELS[project.status] || project.status
     : null;
+  const siteUrl = getSiteUrl();
+  const projectUrl = `${siteUrl}/projects/${project.slug}`;
+  const sameAs = [
+    project.playStoreUrl,
+    project.appStoreUrl,
+    project.githubUrl,
+    project.demoUrl,
+  ].filter((url): url is string => Boolean(url));
+
+  const structuredData = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'SoftwareApplication',
+      name: project.title,
+      description: project.tagline || project.description,
+      applicationCategory: 'MobileApplication',
+      operatingSystem: OPERATING_SYSTEMS[project.platform],
+      url: projectUrl,
+      ...(project.coverImageUrl
+        ? { image: toAbsoluteUrl(project.coverImageUrl) }
+        : {}),
+      ...(project.playStoreUrl || project.appStoreUrl
+        ? { downloadUrl: project.playStoreUrl || project.appStoreUrl }
+        : {}),
+      ...(sameAs.length > 0 ? { sameAs } : {}),
+      author: {
+        '@type': 'Person',
+        name: SITE_NAME,
+        url: siteUrl,
+      },
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Home',
+          item: siteUrl,
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: 'Projects',
+          item: `${siteUrl}/projects`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 3,
+          name: project.title,
+          item: projectUrl,
+        },
+      ],
+    },
+  ];
 
   const externalLinks = [
     project.playStoreUrl
@@ -77,6 +191,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
 
   return (
     <div className="pb-28">
+      <JsonLd data={structuredData} />
       {/* 1. Chromatic Case Study Hero bleeding to y = 0 behind Navbar */}
       <section className="relative bg-gradient-to-br from-[#4D2DB7] via-[#341A8C] to-[#190C47] text-white pt-28 sm:pt-36 pb-16">
         <div

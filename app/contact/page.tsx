@@ -1,9 +1,25 @@
+import type { Metadata } from 'next';
 import prisma from '@/lib/prisma';
 import { safeQuery } from '@/lib/safe-prisma';
 import ContactForm from '@/components/ContactForm';
 import Reveal from '@/components/Reveal';
 
 export const dynamic = 'force-dynamic';
+
+export const metadata: Metadata = {
+  title: 'Contact',
+  description:
+    'Get in touch with Rizky Sendiko about senior Android roles, Kotlin engineering, mobile architecture consulting, or app collaborations.',
+  alternates: {
+    canonical: '/contact',
+  },
+  openGraph: {
+    title: 'Contact | Rizky Sendiko',
+    description:
+      'Reach out about senior Android roles, Kotlin engineering, mobile architecture consulting, or app collaborations.',
+    url: '/contact',
+  },
+};
 
 export default async function ContactPage() {
   const profile = await safeQuery(() => prisma.profile.findFirst(), null);

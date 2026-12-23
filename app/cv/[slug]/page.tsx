@@ -49,6 +49,9 @@ export async function generateMetadata({
     description:
       content.basics.summary.trim().slice(0, 160) ||
       `Curriculum Vitae of ${name}`,
+    alternates: {
+      canonical: cv.isDefault ? '/cv' : `/cv/${cv.slug}`,
+    },
     robots:
       cv.visibility !== CvVisibility.PUBLIC
         ? { index: false, follow: false }
