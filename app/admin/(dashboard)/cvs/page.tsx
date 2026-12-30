@@ -410,6 +410,13 @@ export default function AdminCvsPage() {
                     Preview ↗
                   </Link>
 
+                  <Link
+                    href={`/admin/cover-letters?cvId=${cv.id}`}
+                    className="font-medium text-[#4D2DB7] hover:text-[#24125E] transition-colors duration-200"
+                  >
+                    + Cover Letter
+                  </Link>
+
                   <button
                     type="button"
                     onClick={() => handleCopyUrl(cv)}

@@ -12,8 +12,10 @@ export default function PublicShell({ children, footer }: PublicShellProps) {
   const pathname = usePathname();
   const isAdmin = pathname.startsWith('/admin');
   const isCvRoute = pathname === '/cv' || pathname.startsWith('/cv/');
+  const isCoverLetterRoute =
+    pathname === '/cover-letter' || pathname.startsWith('/cover-letter/');
 
-  if (isAdmin || isCvRoute) {
+  if (isAdmin || isCvRoute || isCoverLetterRoute) {
     return <main className="flex-1">{children}</main>;
   }
 

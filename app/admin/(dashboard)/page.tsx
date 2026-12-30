@@ -11,6 +11,7 @@ export default async function AdminDashboardOverview() {
     experiencesCount,
     educationCount,
     cvsCount,
+    coverLettersCount,
     messagesCount,
     unreadMessagesCount,
     recentMessages,
@@ -20,6 +21,7 @@ export default async function AdminDashboardOverview() {
     safeQuery(() => prisma.workExperience.count(), 0),
     safeQuery(() => prisma.education.count(), 0),
     safeQuery(() => prisma.cv.count(), 0),
+    safeQuery(() => prisma.coverLetter.count(), 0),
     safeQuery(() => prisma.contactMessage.count(), 0),
     safeQuery(
       () => prisma.contactMessage.count({ where: { status: 'UNREAD' } }),
@@ -68,6 +70,7 @@ export default async function AdminDashboardOverview() {
 
   const shortcuts = [
     { label: `CV Maker (${cvsCount})`, href: '/admin/cvs', detail: 'Author & export tailored ATS CVs' },
+    { label: `Cover Letters (${coverLettersCount})`, href: '/admin/cover-letters', detail: 'Pair tailored cover letters with CVs' },
     { label: 'New project', href: '/admin/projects', detail: 'Add a Dribbble showcase' },
     { label: 'Edit profile', href: '/admin/profile', detail: 'Portrait, bio, and links' },
     { label: 'Manage skills', href: '/admin/skills', detail: 'Kotlin and mobile stack' },

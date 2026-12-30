@@ -12,6 +12,7 @@ const NAV_ITEMS = [
   { name: 'Experience', href: '/admin/experiences' },
   { name: 'Education', href: '/admin/education' },
   { name: 'CV Maker', href: '/admin/cvs' },
+  { name: 'Cover Letters', href: '/admin/cover-letters' },
   { name: 'Storage', href: '/admin/storage' },
   { name: 'Messages', href: '/admin/messages' },
 ];

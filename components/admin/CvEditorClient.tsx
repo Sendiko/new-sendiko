@@ -452,6 +452,13 @@ export default function CvEditorClient({ initialCv }: CvEditorClientProps) {
           </div>
 
           <Link
+            href={`/admin/cover-letters?cvId=${initialCv.id}`}
+            className="px-3.5 py-2 border border-[var(--border-hairline)] hover:border-[#4D2DB7] text-[var(--ink-primary)] hover:text-[#4D2DB7] type-sm font-medium transition-colors duration-200"
+          >
+            + Cover Letter
+          </Link>
+
+          <Link
             href={`/cv/${sanitizeSlug(slug) || initialCv.slug}`}
             target="_blank"
             className="px-3.5 py-2 border border-[var(--border-hairline)] hover:border-[#4D2DB7] text-[var(--ink-primary)] hover:text-[#4D2DB7] type-sm font-medium transition-colors duration-200"

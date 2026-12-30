@@ -188,14 +188,32 @@ enum CvVisibility {
 }
 
 model Cv {
+  id           String        @id @default(uuid())
+  slug         String        @unique
+  title        String
+  visibility   CvVisibility  @default(DRAFT)
+  isDefault    Boolean       @default(false)
+  content      Json
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  coverLetters CoverLetter[]
+
+  @@index([visibility, isDefault])
+}
+
+model CoverLetter {
   id         String       @id @default(uuid())
   slug       String       @unique
   title      String
+  company    String?
+  role       String?
   visibility CvVisibility @default(DRAFT)
-  isDefault  Boolean      @default(false)
+  cvId       String?
+  cv         Cv?          @relation(fields: [cvId], references: [id], onDelete: SetNull)
   content    Json
   createdAt  DateTime     @default(now())
   updatedAt  DateTime     @updatedAt
 
-  @@index([visibility, isDefault])
+  @@index([visibility])
+  @@index([cvId])
 }
