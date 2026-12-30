@@ -13,6 +13,7 @@ import type {
   CvRecord,
   CvSectionKey,
   CvSkillGroup,
+  CvStyleSettings,
   CvVisibilityValue,
   PortfolioEducationSource,
   PortfolioExperienceSource,
@@ -20,6 +21,8 @@ import type {
   PortfolioSkillCategorySource,
 } from '@/lib/cv';
 import {
+  CV_STYLE_PRESETS,
+  DEFAULT_CV_STYLE,
   SECTION_LABELS,
   createClientId,
   mapPortfolioEducationToCv,
@@ -37,7 +40,8 @@ type EditorTab =
   | 'skills'
   | 'projects'
   | 'education'
-  | 'extras';
+  | 'extras'
+  | 'style';
 
 type ViewMode = 'split' | 'editor' | 'preview';
 
@@ -48,7 +52,57 @@ const TABS: { key: EditorTab; label: string }[] = [
   { key: 'projects', label: 'Projects' },
   { key: 'education', label: 'Education' },
   { key: 'extras', label: 'Extras & Order' },
+  { key: 'style', label: 'Layout & Style' },
 ];
+
+function StyleSlider({
+  label,
+  value,
+  min,
+  max,
+  step,
+  unit,
+  hint,
+  onChange,
+}: {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+  unit: string;
+  hint?: string;
+  onChange: (next: number) => void;
+}) {
+  const formatted =
+    step < 0.01 ? value.toFixed(3) : step < 0.1 ? value.toFixed(2) : String(value);
+
+  return (
+    <div className="space-y-1.5">
+      <div className="flex items-baseline justify-between gap-3">
+        <label className="text-xs font-semibold text-[var(--ink-primary)]">
+          {label}
+        </label>
+        <span className="text-xs font-semibold text-[#4D2DB7] tabular-nums">
+          {formatted}
+          {unit}
+        </span>
+      </div>
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        onChange={(e) => onChange(parseFloat(e.target.value))}
+        className="w-full accent-[#4D2DB7] cursor-pointer"
+      />
+      {hint ? (
+        <p className="text-[11px] text-[var(--ink-muted)]">{hint}</p>
+      ) : null}
+    </div>
+  );
+}
 
 function moveItem<T>(list: T[], index: number, direction: -1 | 1): T[] {
   const target = index + direction;
@@ -2475,6 +2529,205 @@ export default function CvEditorClient({ initialCv }: CvEditorClientProps) {
                 </section>
               </div>
             ) : null}
+
+            {/* TAB 7: LAYOUT & STYLE */}
+            {activeTab === 'style' ? (
+              <div className="space-y-6">
+                {(() => {
+                  const style: CvStyleSettings =
+                    content.style ?? DEFAULT_CV_STYLE;
+                  const updateStyle = (patch: Partial<CvStyleSettings>) => {
+                    updateContent((prev) => ({
+                      ...prev,
+                      style: { ...(prev.style ?? DEFAULT_CV_STYLE), ...patch },
+                    }));
+                  };
+                  const isPresetActive = (
+                    preset: CvStyleSettings
+                  ): boolean =>
+                    (Object.keys(preset) as (keyof CvStyleSettings)[]).every(
+                      (k) => Math.abs((style[k] ?? DEFAULT_CV_STYLE[k]) - preset[k]) < 0.0001
+                    );
+
+                  return (
+                    <>
+                      <section className="bg-white border border-[var(--border-hairline)] p-6 space-y-4">
+                        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] pb-3">
+                          <div>
+                            <h2 className="font-display font-bold type-body text-[var(--ink-primary)]">
+                              Density Presets
+                            </h2>
+                            <p className="text-xs text-[var(--ink-muted)]">
+                              Quick starting points — fine-tune any slider below.
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => updateStyle({ ...DEFAULT_CV_STYLE })}
+                            className="text-xs font-semibold text-[var(--ink-muted)] hover:text-[#4D2DB7] cursor-pointer"
+                          >
+                            Reset defaults
+                          </button>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-px bg-[var(--border-hairline)] border border-[var(--border-hairline)]">
+                          {(
+                            Object.keys(
+                              CV_STYLE_PRESETS
+                            ) as (keyof typeof CV_STYLE_PRESETS)[]
+                          ).map((key) => {
+                            const preset = CV_STYLE_PRESETS[key];
+                            const active = isPresetActive(preset.style);
+                            return (
+                              <button
+                                key={key}
+                                type="button"
+                                onClick={() =>
+                                  updateStyle({ ...preset.style })
+                                }
+                                className={`p-3.5 text-left transition-colors duration-150 cursor-pointer space-y-1 ${
+                                  active
+                                    ? 'bg-[#4D2DB7] text-white'
+                                    : 'bg-white text-[var(--ink-primary)] hover:bg-[var(--bg-surface-muted)]'
+                                }`}
+                              >
+                                <p className="text-xs font-bold">
+                                  {preset.label}
+                                </p>
+                                <p
+                                  className={`text-[11px] leading-snug ${
+                                    active
+                                      ? 'text-white/80'
+                                      : 'text-[var(--ink-muted)]'
+                                  }`}
+                                >
+                                  {preset.description}
+                                </p>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </section>
+
+                      <section className="bg-white border border-[var(--border-hairline)] p-6 space-y-5">
+                        <h2 className="font-display font-bold type-body text-[var(--ink-primary)] border-b border-[var(--border-hairline)] pb-3">
+                          Page Margins &amp; Spacing
+                        </h2>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                          <StyleSlider
+                            label="Top & Bottom Margin"
+                            value={style.marginY}
+                            min={6}
+                            max={24}
+                            step={1}
+                            unit="mm"
+                            hint="Applied to screen preview and @page PDF print."
+                            onChange={(v) => updateStyle({ marginY: v })}
+                          />
+                          <StyleSlider
+                            label="Left & Right Margin"
+                            value={style.marginX}
+                            min={8}
+                            max={26}
+                            step={1}
+                            unit="mm"
+                            hint="Applied to screen preview and @page PDF print."
+                            onChange={(v) => updateStyle({ marginX: v })}
+                          />
+                          <StyleSlider
+                            label="Header Bottom Padding"
+                            value={style.headerPaddingBottom}
+                            min={6}
+                            max={28}
+                            step={1}
+                            unit="px"
+                            onChange={(v) =>
+                              updateStyle({ headerPaddingBottom: v })
+                            }
+                          />
+                          <StyleSlider
+                            label="Section Gap"
+                            value={style.sectionGap}
+                            min={8}
+                            max={32}
+                            step={1}
+                            unit="px"
+                            onChange={(v) => updateStyle({ sectionGap: v })}
+                          />
+                          <StyleSlider
+                            label="Entry Gap"
+                            value={style.entryGap}
+                            min={4}
+                            max={24}
+                            step={1}
+                            unit="px"
+                            onChange={(v) => updateStyle({ entryGap: v })}
+                          />
+                          <StyleSlider
+                            label="Bullet Gap"
+                            value={style.bulletGap}
+                            min={0}
+                            max={10}
+                            step={1}
+                            unit="px"
+                            onChange={(v) => updateStyle({ bulletGap: v })}
+                          />
+                        </div>
+                      </section>
+
+                      <section className="bg-white border border-[var(--border-hairline)] p-6 space-y-5">
+                        <h2 className="font-display font-bold type-body text-[var(--ink-primary)] border-b border-[var(--border-hairline)] pb-3">
+                          Typography &amp; Letter Spacing
+                        </h2>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                          <StyleSlider
+                            label="Base Font Size"
+                            value={style.fontSize}
+                            min={8.5}
+                            max={11.5}
+                            step={0.25}
+                            unit="pt"
+                            hint="Headings and metadata scale proportionally."
+                            onChange={(v) => updateStyle({ fontSize: v })}
+                          />
+                          <StyleSlider
+                            label="Line Height"
+                            value={style.lineHeight}
+                            min={1.2}
+                            max={1.8}
+                            step={0.02}
+                            unit=""
+                            onChange={(v) => updateStyle({ lineHeight: v })}
+                          />
+                          <StyleSlider
+                            label="Body Letter Spacing"
+                            value={style.letterSpacing}
+                            min={-0.02}
+                            max={0.06}
+                            step={0.005}
+                            unit="em"
+                            onChange={(v) => updateStyle({ letterSpacing: v })}
+                          />
+                          <StyleSlider
+                            label="Heading Letter Spacing"
+                            value={style.headingTracking}
+                            min={0}
+                            max={0.16}
+                            step={0.01}
+                            unit="em"
+                            onChange={(v) =>
+                              updateStyle({ headingTracking: v })
+                            }
+                          />
+                        </div>
+                      </section>
+                    </>
+                  );
+                })()}
+              </div>
+            ) : null}
           </div>
         ) : null}
 
@@ -2495,7 +2748,11 @@ export default function CvEditorClient({ initialCv }: CvEditorClientProps) {
             </div>
 
             <div className="overflow-x-auto pb-4">
-              <CvDocument content={content} previewEmptyHint />
+              <CvDocument
+                content={content}
+                previewEmptyHint
+                applyPrintPageMargins={false}
+              />
             </div>
           </div>
         ) : null}

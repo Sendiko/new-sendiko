@@ -128,10 +128,80 @@ export interface CvCustomSection {
   items: CvCustomItem[];
 }
 
+export interface CvStyleSettings {
+  marginY: number; // mm (top & bottom)
+  marginX: number; // mm (left & right)
+  headerPaddingBottom: number; // px
+  sectionGap: number; // px
+  entryGap: number; // px
+  bulletGap: number; // px
+  fontSize: number; // pt
+  lineHeight: number; // unitless
+  letterSpacing: number; // em
+  headingTracking: number; // em
+}
+
+export const DEFAULT_CV_STYLE: CvStyleSettings = {
+  marginY: 12,
+  marginX: 14,
+  headerPaddingBottom: 14,
+  sectionGap: 18,
+  entryGap: 12,
+  bulletGap: 3,
+  fontSize: 10,
+  lineHeight: 1.48,
+  letterSpacing: 0,
+  headingTracking: 0.06,
+};
+
+export const CV_STYLE_PRESETS: Record<
+  'compact' | 'balanced' | 'airy',
+  { label: string; description: string; style: CvStyleSettings }
+> = {
+  compact: {
+    label: 'Compact',
+    description: 'Tight margins & spacing to fit a dense CV on one page',
+    style: {
+      marginY: 9,
+      marginX: 11,
+      headerPaddingBottom: 10,
+      sectionGap: 12,
+      entryGap: 8,
+      bulletGap: 2,
+      fontSize: 9.25,
+      lineHeight: 1.36,
+      letterSpacing: -0.005,
+      headingTracking: 0.05,
+    },
+  },
+  balanced: {
+    label: 'Balanced',
+    description: 'Default ATS proportions with comfortable reading rhythm',
+    style: { ...DEFAULT_CV_STYLE },
+  },
+  airy: {
+    label: 'Airy',
+    description: 'Generous whitespace for executive or multi-page CVs',
+    style: {
+      marginY: 16,
+      marginX: 18,
+      headerPaddingBottom: 18,
+      sectionGap: 24,
+      entryGap: 16,
+      bulletGap: 5,
+      fontSize: 10.5,
+      lineHeight: 1.58,
+      letterSpacing: 0.005,
+      headingTracking: 0.08,
+    },
+  },
+};
+
 export interface CvContent {
   basics: CvBasics;
   sectionOrder: CvSectionKey[];
   hiddenSections: CvSectionKey[];
+  style: CvStyleSettings;
   experience: CvExperienceItem[];
   skillGroups: CvSkillGroup[];
   projects: CvProjectItem[];
@@ -242,6 +312,7 @@ export function createEmptyCvContent(): CvContent {
     },
     sectionOrder: [...DEFAULT_SECTION_ORDER],
     hiddenSections: [],
+    style: { ...DEFAULT_CV_STYLE },
     experience: [],
     skillGroups: [],
     projects: [],
@@ -303,6 +374,53 @@ function normalizeHiddenSections(value: unknown): CvSectionKey[] {
     }
   }
   return result;
+}
+
+function clampNumber(
+  value: unknown,
+  fallback: number,
+  min: number,
+  max: number
+): number {
+  const num = typeof value === 'number' ? value : Number(value);
+  if (!Number.isFinite(num)) return fallback;
+  return Math.min(max, Math.max(min, num));
+}
+
+export function normalizeCvStyle(raw: unknown): CvStyleSettings {
+  const obj = asRecord(raw);
+  return {
+    marginY: clampNumber(obj.marginY, DEFAULT_CV_STYLE.marginY, 6, 24),
+    marginX: clampNumber(obj.marginX, DEFAULT_CV_STYLE.marginX, 8, 26),
+    headerPaddingBottom: clampNumber(
+      obj.headerPaddingBottom,
+      DEFAULT_CV_STYLE.headerPaddingBottom,
+      6,
+      28
+    ),
+    sectionGap: clampNumber(obj.sectionGap, DEFAULT_CV_STYLE.sectionGap, 8, 32),
+    entryGap: clampNumber(obj.entryGap, DEFAULT_CV_STYLE.entryGap, 4, 24),
+    bulletGap: clampNumber(obj.bulletGap, DEFAULT_CV_STYLE.bulletGap, 0, 10),
+    fontSize: clampNumber(obj.fontSize, DEFAULT_CV_STYLE.fontSize, 8.5, 11.5),
+    lineHeight: clampNumber(
+      obj.lineHeight,
+      DEFAULT_CV_STYLE.lineHeight,
+      1.2,
+      1.8
+    ),
+    letterSpacing: clampNumber(
+      obj.letterSpacing,
+      DEFAULT_CV_STYLE.letterSpacing,
+      -0.02,
+      0.06
+    ),
+    headingTracking: clampNumber(
+      obj.headingTracking,
+      DEFAULT_CV_STYLE.headingTracking,
+      0,
+      0.16
+    ),
+  };
 }
 
 export function normalizeCvContent(raw: unknown): CvContent {
@@ -451,6 +569,7 @@ export function normalizeCvContent(raw: unknown): CvContent {
     },
     sectionOrder: normalizeSectionOrder(root.sectionOrder),
     hiddenSections: normalizeHiddenSections(root.hiddenSections),
+    style: normalizeCvStyle(root.style),
     experience,
     skillGroups,
     projects,

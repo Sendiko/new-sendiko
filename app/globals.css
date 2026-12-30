@@ -182,15 +182,22 @@ body {
 }
 
 /* ATS CV Document & Print-to-PDF Rules */
+.cv-sheet {
+  padding: var(--cv-margin-y, 12mm) var(--cv-margin-x, 14mm);
+  font-size: var(--cv-font-size, 10pt);
+  line-height: var(--cv-line-height, 1.48);
+  letter-spacing: var(--cv-letter-spacing, 0em);
+}
+
 .cv-section-heading {
-  font-size: 10.5pt;
+  font-size: calc(var(--cv-font-size, 10pt) * 1.05);
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: var(--cv-heading-tracking, 0.06em);
   color: #111111;
   border-bottom: 1px solid #1f2937;
   padding-bottom: 3px;
-  margin-bottom: 10px;
+  margin-bottom: max(6px, calc(var(--cv-entry-gap, 12px) * 0.75));
   break-after: avoid;
   page-break-after: avoid;
 }
